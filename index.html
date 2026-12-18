@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Juegos de campamento</title>
+<meta name="claude:search" content="Banco interactivo de juegos de competencia para campamentos de adolescentes y jóvenes: área libre, salón, sobremesa, nocturnos y pileta. Cada juego trae reglas, puntaje, seguridad, materiales y costo estimado en guaraníes. Incluye filtros de juegos clásicos, al estilo de los campamentos cristianos de Estados Unidos e ingeniosos inspirados en programas de TV. Arma un plan automático por día y momento con tope de presupuesto, genera la lista de compras y los kits por juego, y tiene un marcador por categorías para dos equipos. Cada juego trae un video animado que explica cómo se juega, hay un botón de mini juegos de emergencia sin materiales, una etiqueta de popularidad según guías publicadas y calificación con estrellas.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf7ef,#0f1c16);--card:light-dark(#fff,#18291f);--ink:light-dark(#1b2620,#eef3ee);--mut:light-dark(#5a685f,#a7b7ad);--line:light-dark(#e7dfcf,#2b4235);--hd:light-dark(#1e5b3f,#0b2e1f);--acc:#ff7a1a;--soft:light-dark(#f3eddf,#203629);--libre:light-dark(#2f7f45,#7fd394);--salon:light-dark(#a3561a,#f0a86a);--sobremesa:light-dark(#86650a,#e8c75a);--noche:light-dark(#3a4aa0,#9eaaf2);--pileta:light-dark(#11739f,#6cc7ef)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.1;margin:0}
+button,select,input{font:inherit;color:inherit}
+button,select{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.pri{background:var(--acc);border-color:var(--acc);color:#1d1205;font-weight:800}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--hd);color:#fff;padding:22px 0 0}
+header h1{font-size:clamp(30px,6vw,44px)}
+header p{margin:6px 0 16px;opacity:.9}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button{background:transparent;border:2px solid rgba(255,255,255,.35);color:#fff;font-weight:800;line-height:1.2;padding:8px}
+.seg button small{display:block;font-weight:600;opacity:.8}
+.seg button[aria-pressed=true]{background:#fff;color:#1e5b3f;border-color:#fff}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:16px}
+nav button{border:0;border-radius:0;background:transparent;color:#fff;opacity:.75;font-weight:800;border-bottom:4px solid transparent;padding:0 4px}
+nav button[aria-current=true]{opacity:1;border-bottom-color:var(--acc)}
+</style>
+<header>
+  <div class="wrap">
+    <h1>Juegos de campamento</h1>
+    <p>Elegí el campamento, armá el plan por día y sacá la lista de compras.</p>
+    <div class="seg" role="group" aria-label="Campamento">
+      <button data-camp="adol">Adolescentes<small>3 días · 2 equipos</small></button>
+      <button data-camp="jov">Jóvenes<small>4 días · 2 equipos</small></button>
+    </div>
+    <button class="sos" data-sos>¡Necesito un juego ya!<small>Mini juegos de emergencia · 5 a 10 min · sin materiales</small></button>
+    <nav aria-label="Secciones">
+      <button data-tab="juegos">Juegos</button>
+      <button data-tab="plan">Plan <span id="pn"></span></button>
+      <button data-tab="compras">Compras</button>
+      <button data-tab="marcador">Marcador</button>
+    </nav>
+  </div>
+</header>
+
+<style>
+main{padding:18px 0 110px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.chips button{flex:none;border-radius:999px;font-weight:700}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tools{display:grid;gap:8px;margin:12px 0 8px}
+.tg{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
+.us{font-weight:800;font-size:12px;background:var(--ink);color:var(--bg);border-radius:6px;padding:1px 6px}.us.ing{background:var(--acc);color:#1d1205}
+.tools input[type=search]{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px;width:100%}
+.tools label{display:flex;align-items:center;gap:6px;font-weight:700;font-size:15px;white-space:nowrap}
+.tools input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc)}
+.note{font-size:14px;color:var(--mut);margin:4px 0 10px}
+.tip{background:var(--soft);border-radius:14px;padding:12px 14px;font-size:15px;margin:0 0 12px}
+.tip ul{margin:6px 0 0;padding-left:20px}
+.cat{font-weight:800;font-size:13px;color:var(--c);border:1.5px solid var(--c);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.c-libre{--c:var(--libre)}.c-salon{--c:var(--salon)}.c-sobremesa{--c:var(--sobremesa)}.c-noche{--c:var(--noche)}.c-pileta{--c:var(--pileta)}
+details.g{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:10px}
+details.g>summary{list-style:none;cursor:pointer;padding:14px 44px 14px 16px;position:relative}
+details.g>summary::-webkit-details-marker{display:none}
+details.g>summary::after{content:"+";position:absolute;right:16px;top:12px;font:700 24px Fredoka,sans-serif;color:var(--mut)}
+details.g[open]>summary::after{content:"–"}
+.nm{display:block;font:700 19px/1.2 Fredoka,sans-serif}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:6px;font-size:14px;color:var(--mut)}
+.ok{font-weight:800;color:var(--libre)}
+.bd{padding:0 16px 16px;border-top:1px solid var(--line)}
+.bd h4{margin:14px 0 4px;font-size:15px}
+.bd ol{margin:0;padding-left:22px}.bd p{margin:8px 0}
+.ed{font-weight:700;color:var(--salon)}
+.warn,.bib{border-radius:12px;padding:8px 12px;font-size:15px}
+.warn{background:light-dark(#fff0e3,#3a2615)}
+.bib{background:light-dark(#eef2ff,#1e2546)}
+.mats{list-style:none;margin:0;padding:0}
+.mats li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.mats li span:last-child{white-space:nowrap;font-weight:700}
+.mats small{color:var(--mut)}
+.tot{display:flex;justify-content:space-between;font-weight:800;padding-top:8px}
+.vid{display:block;width:100%;max-width:340px;aspect-ratio:9/16;margin:14px auto 4px;border-radius:16px;background:#1e5b3f}.us.vd{background:var(--libre);color:var(--bg)}
+.pchip{font-size:12px;font-weight:800;border-radius:6px;padding:1px 6px;background:var(--soft);color:var(--ink)}.pchip.p3{background:#f4c430;color:#2a1d00}.pchip.p2{background:light-dark(#ffe3c2,#5a3b17)}
+.rchip{font-size:13px;font-weight:800;color:#c98a00}
+.rate{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:10px 0}.stars{display:flex}
+.stars button{border:0;background:none;min-height:44px;min-width:40px;padding:0;font-size:30px;color:var(--line);line-height:1}.stars button[aria-pressed=true]{color:#f2b01e}
+.rt{font-size:14px;color:var(--mut);font-weight:700}.srcs summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--mut)}.srcs ul{margin:6px 0;padding-left:20px;font-size:14px}.srcs a{color:inherit}
+.guide{background:var(--soft);border-radius:14px;padding:4px 14px 14px;margin-top:12px}.guide ul{margin:0;padding-left:20px}.guide li{margin:3px 0}.quote{font-style:italic}
+.add{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}
+.add .pri{flex:1}
+.empty{text-align:center;color:var(--mut);padding:30px 10px}
+</style>
+<main class="wrap">
+<section id="v-juegos">
+  <div class="chips" id="cats" role="group" aria-label="Categoría"></div>
+  <div class="tools">
+    <input type="search" id="q" placeholder="Buscar juego o material…" aria-label="Buscar">
+    <div class="tg"><select id="org" aria-label="Tipo de juego"><option value="all">Todos los tipos</option><option value="clas">Clásicos</option><option value="us">Estilo EE.UU.</option><option value="ing">Ingeniosos y nuevos</option></select><select id="sort" aria-label="Orden"><option value="def">Orden: por categoría</option><option value="pop">Más populares</option><option value="rate">Mejor puntuados</option></select><label><input type="checkbox" id="free"> Sin costo</label></div>
+  </div>
+  <div id="tip"></div>
+  <p class="note" id="cnt"></p>
+  <div id="list"></div>
+  <p class="note">Precios estimados en Asunción (diciembre 2026). Verificalos antes de comprar.</p>
+</section>
+
+<style>
+.day{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:12px}
+.dh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.dh h2{font-size:24px}
+.cov{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
+.cov .cat.off{opacity:.35;border-style:dashed}
+.it{padding:12px 0;border-top:1px solid var(--line)}
+.it b{font-size:16px}.it .meta{margin:2px 0 0}
+.it .act{display:flex;gap:6px}
+.it select,.it button{min-height:40px;padding:0 10px}
+.sum{background:var(--hd);color:#fff;border-radius:16px;padding:16px;margin-top:6px}
+.sum strong{display:block;font:700 30px Fredoka,sans-serif}
+.sum p{margin:4px 0 0;font-size:14px;opacity:.85}
+.bud{display:grid;gap:6px;font-weight:800;margin-top:8px}.bud>span{display:flex;align-items:center;gap:8px}.gs{font-weight:800;color:var(--mut)}
+.bud input,.ctl input{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px;width:100%}
+.prog{height:10px;background:rgba(255,255,255,.25);border-radius:9px;margin:10px 0 4px;overflow:hidden}.prog i{display:block;height:100%;background:var(--acc)}
+.sum.over{background:#9b2c1c}.bad{color:#c0392b}
+.it{display:block}.it .top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start}
+.ctl{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.ctl input{grid-column:1/-1;min-height:40px}
+.c-s{--c:var(--mut)}
+.mats label{display:flex;gap:8px;align-items:flex-start}.mats input,.kit input{width:20px;height:20px;flex:none;margin-top:2px;accent-color:var(--acc)}
+.lent span{text-decoration:line-through;opacity:.6}.lent small{text-decoration:none}
+.kit{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.kit small{display:block;color:var(--mut)}
+.brk{font-size:13px;color:var(--mut);margin:-4px 0 12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.row .pri{flex:1}
+</style>
+<section id="v-plan" hidden></section>
+<section id="v-compras" hidden></section>
+
+<style>
+.teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.team{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;text-align:center}
+.team input{width:100%;text-align:center;font:700 20px Fredoka,sans-serif;border:0;border-bottom:2px dashed var(--line);background:transparent;padding:6px}
+.pts{font:700 72px/1 Fredoka,sans-serif;margin:12px 0}
+.team .row{justify-content:center;margin:0}
+.team .row button{flex:1;font-weight:800}
+.hist{font-size:14px;color:var(--mut);margin-top:12px}
+</style>
+<section id="v-marcador" hidden></section>
+</main>
+
+<style>
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 0 calc(10px + env(safe-area-inset-bottom))}
+.bar .wrap{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.bar span{font-size:15px}.bar b{display:block;font-size:17px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:800;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+</style>
+<div class="bar" id="bar"><div class="wrap"><span id="bart"></span><button class="pri" data-tab="plan">Ver plan</button></div></div>
+<style>
+.sos{display:block;width:100%;margin-top:12px;background:var(--acc);border:0;color:#1d1205;font-weight:800;font-size:18px;padding:10px 14px;line-height:1.25}
+.sos small{display:block;font-weight:600;font-size:14px;opacity:.85}
+.ov{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;padding:calc(16px + env(safe-area-inset-top)) 0 40px}
+.ov h2{font-size:30px}.ov .dh{align-items:center}
+.em{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-top:12px}
+.em h3{font-size:32px;margin:4px 0 6px}
+.em ol{padding-left:22px;font-size:18px;margin:10px 0}.em li{margin:6px 0}
+.em .pt{background:var(--soft);border-radius:12px;padding:8px 12px;font-weight:700}
+.emlist{display:grid;gap:6px;margin-top:10px}
+.emlist button{text-align:left;font-weight:700;justify-content:space-between;display:flex;align-items:center;gap:10px}
+.emlist small{color:var(--mut);font-weight:600}
+</style>
+<div class="ov" id="sos" hidden role="dialog" aria-modal="true" aria-label="Juego de emergencia"><div class="wrap" id="sosb"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+// ---------- Materiales: [nombre, precio unitario Gs, reutilizable 1/0] ----------
+const M={
+glA:['Globos de agua (paquete x100)',15000,0],glo:['Globos comunes (bolsa x50)',15000,0],
+cpa:['Cinta de papel (rollo)',8000,0],cem:['Cinta de embalar (rollo)',12000,0],
+cgr:['Cuerda gruesa de 15 m',80000,1],cfi:['Cuerda fina de 10 m',15000,1],
+tel:['Tela para banderas (1 m)',15000,1],ctl:['Cinta de tela de 2 colores (rollo 10 m)',15000,1],
+lin:['Linterna',25000,1],pul:['Pulseras luminosas (pack x50)',60000,0],
+pla:['Pelota de playa',15000,1],pbl:['Pelota blanda de goma espuma',25000,1],fri:['Frisbee',20000,1],
+bal:['Balde',15000,1],vas:['Vasos descartables (paquete x50)',8000,0],gal:['Galletitas dulces (paquete)',6000,0],
+pap:['Papelógrafo (hoja)',1500,0],mar:['Marcadores gruesos (pack x4)',15000,1],imp:['Impresiones de tarjetas o pistas',10000,0],
+hoj:['Hojas A4 (paquete x50)',10000,0],lap:['Lapiceras (pack x10)',12000,1],nar:['Naranjas (kg)',7000,0],
+sor:['Sorbetes (paquete x100)',7000,0],pld:['Platos descartables (paquete x25)',8000,0],
+san:['Sandía',20000,0],vsl:['Vaselina (pote)',15000,0],chu:['Churro de pileta',20000,1],col:['Colchoneta inflable',70000,1],
+pin:['Pintura acrílica (frasco)',15000,0],sil:['Silbato',10000,1],ref:['Cinta reflectiva (rollo)',25000,1],
+car:['Caramelos para premios (bolsa)',15000,0],len:['Leña (bolsa)',25000,0],ppo:['Pelotas de ping-pong (pack x6)',15000,1],
+led:['Pelota de fútbol con luz LED',70000,1],
+bol:['Bolsas de arpillera (pedir prestadas)',0,1],neu:['Neumáticos viejos (pedir en gomería)',0,1],
+kic:['Pelota de goma tipo kickball',30000,1],lon:['Lona plástica de 2 × 6 m (resbaladero)',45000,1],jab:['Jabón líquido neutro (litro)',12000,0],
+fid:['Fideos spaghetti (paquete)',6000,0],mal:['Malvaviscos (bolsa)',12000,0],gom:['Gomitas gusanitos (bolsa)',15000,0],bro:['Palitos de brochette (paquete)',8000,0],
+bib:['Biblias (las traen los chicos)',0,1],mon:['Monedas (las traen los chicos)',0,1],ban:['Bancos o tablones para el corral (prestados)',0,1],
+pel:['Peluche y objeto gracioso (prestados)',0,1],man:['Manguera (del lugar)',0,1],sll:['Sillas del salón',0,1],
+pls:['Pelotitas de plástico (pack x50)',40000,1],cst:['Canasto de ropa',20000,1],mnt:['Mantas o sábanas viejas (las traen)',0,1],
+ven:['Vendas para los ojos (pack x10)',20000,1],tab:['Tablón de madera de 2 m',25000,1],cnd:['Candado con clave de números',25000,1],
+tim:['Timbre o campana',20000,1],gel:['Gelatina preparada (paquete)',8000,0],bnd:['Bandeja plástica',15000,1],bot:['Botellas plásticas de 2 l (juntar)',0,1],
+cjp:['Caja plástica con traba para candado',20000,1],gla:['Papel glasé de colores (paquete)',8000,0],
+esp:['Esponjas grandes (pack x4)',15000,1],lim:['Limones (kg)',8000,0],cuc:['Cucharas plásticas (paquete x50)',10000,0],
+pst:['Notas adhesivas (pack)',12000,0],lan:['Ovillo de lana',10000,0],fru:['Frutas y jugos para probar',40000,0],
+hil:['Hilo de algodón (rollo)',8000,0],ela:['Bandas elásticas (bolsa)',8000,0],sab:['Sábanas viejas (las traen)',0,1],
+tpf:['Tapitas de colores (juntar 100)',0,1],cel:['Celulares con cámara (de los líderes)',0,1],
+bls:['Bolsas de arpillera (pedir prestadas)',0,1],car2:['Mazo de cartas españolas',15000,1],
+cob:['Conos o botellas con arena',0,1],toa:['Toallas (las traen los chicos)',0,1],par:['Parlante y celular',0,1],
+cja:['Cajas de cartón (pedir en el súper)',0,0],pie:['Piedras medianas',0,1],tap:['Tapitas de botella (juntar)',0,1]
+};
+
+// ---------- Juegos ----------
+// c categoría · e edad · t minutos · en energía 1-3 · r resumen · p pasos · pt puntaje · s seguridad · b toque bíblico · m materiales [clave, cantidad]
+const G=[
+{id:'l1',c:'libre',n:'Captura la bandera',e:'ambos',t:40,en:3,r:'Cada equipo defiende su bandera en su mitad del campo e intenta robar la del rival.',p:['Dividí el campo en dos mitades con conos. Cada equipo pone su bandera a la vista en su zona.','Cada jugador lleva una cola de tela en la cintura, del color de su equipo.','Si en campo rival te sacan la cola, vas a la cárcel del rival. Un compañero te libera tocándote la mano.','Gana el equipo que lleva la bandera rival hasta su campo.'],pt:'50 puntos por ronda ganada. Jugá 2 o 3 rondas de 12 minutos.',s:'Solo se quita la cola: nada de empujones ni tacleadas.',b:'',m:[['tel',2],['ctl',2],['cob',8],['sil',1]]},
+{id:'l2',c:'libre',n:'Carrera de obstáculos por relevos',e:'ambos',t:30,en:3,r:'Un circuito con estaciones que todo el equipo recorre por turnos contra reloj.',p:['Armá el circuito: pasar por debajo de una cuerda, saltar neumáticos, carrera de bolsa y vuelta corriendo.','Corren dos jugadores a la vez, uno por equipo, en circuitos iguales.','El siguiente sale cuando el anterior le choca la mano.','Gana el equipo que termina primero con todos sus integrantes.'],pt:'60 al primero, 30 al segundo. Penalidad de 5 segundos por obstáculo salteado.',s:'Revisá el terreno antes: sin vidrios, pozos ni hormigueros.',b:'',m:[['bol',4],['neu',6],['cfi',1],['cpa',2],['cob',6]]},
+{id:'l3',c:'libre',n:'Vóley de globos de agua',e:'ambos',t:25,en:2,r:'Parejas con una toalla lanzan y atajan globos de agua por encima de una cuerda.',p:['Atá una cuerda a 2 m de altura entre dos árboles o postes.','Cada equipo arma parejas. Cada pareja sostiene una toalla de los extremos.','Lanzan el globo con la toalla al otro lado. El rival lo ataja con su toalla y lo devuelve.','Si el globo revienta o cae en tu lado, es punto para el rival.'],pt:'Partidos a 10 puntos. 40 puntos al ganador del partido.',s:'',b:'',m:[['glA',2],['cfi',1],['toa',4]]},
+{id:'l4',c:'libre',n:'Quemado gigante',e:'ambos',t:30,en:3,r:'El clásico quemado con pelotas blandas y todo el equipo en cancha.',p:['Marcá dos campos con una línea central.','Arrancan 4 pelotas en el medio. Al silbato, todos corren a buscarlas.','Si te pega una pelota, salís. Si atajás una pelota, sale quien la tiró y vuelve un compañero tuyo.','Gana el equipo que deja sin jugadores al otro.'],pt:'40 puntos por ronda ganada, al mejor de 3.',s:'Solo vale pegar de los hombros para abajo.',b:'',m:[['pbl',4],['cpa',1],['sil',1]]},
+{id:'l5',c:'libre',n:'Ciempiés',e:'ambos',t:20,en:2,r:'Grupos de 5 con los tobillos atados al compañero de al lado corren como un solo cuerpo.',p:['Armá grupos de 5 por equipo y atá el tobillo de cada uno al de su compañero.','Corren 20 metros ida y vuelta.','Al llegar, desatan las tiras y se las pasan al siguiente grupo.','Gana el equipo que termina primero con todos sus grupos.'],pt:'50 al ganador, 20 al segundo.',s:'Terreno blando y parejo: van a caerse.',b:'Para cerrar, leé 1 Corintios 12:12-27: muchos miembros, un solo cuerpo.',m:[['ctl',1]]},
+{id:'l6',c:'libre',n:'Tira y afloja',e:'ambos',t:15,en:3,r:'Fuerza bruta y coordinación: los dos equipos tiran de una cuerda gruesa.',p:['Marcá el centro de la cuerda con cinta y una línea en el piso.','Jueguen todos o turnos de 10 contra 10.','Gana quien hace pasar la marca de la cuerda al otro lado de la línea.','Opcional: hacé una zanja de agua y barro en el medio.'],pt:'30 puntos por ronda, al mejor de 3.',s:'Nunca se enrolla la cuerda en la mano ni en la muñeca.',b:'',m:[['cgr',1],['cpa',1]]},
+{id:'l7',c:'libre',n:'Rally con pistas bíblicas',e:'ambos',t:60,en:2,r:'El equipo recorre estaciones resolviendo acertijos con versículos. Cada estación tiene un reto.',p:['Prepará de 6 a 8 estaciones con un líder en cada una.','En cada estación hay un reto corto (físico o de ingenio). Si lo superan, reciben la pista a la siguiente.','Las pistas son acertijos cuyo resultado es un versículo o un personaje bíblico.','Gana el primer equipo en llegar al tesoro final.'],pt:'80 al primero, 40 al segundo. Bonus de 10 si llegan sin perder a nadie.',s:'Que cada equipo vaya con un líder adulto.',b:'Las pistas pueden seguir una historia, por ejemplo el viaje de Pablo o el Éxodo.',m:[['imp',1],['cpa',1],['car',1]]},
+{id:'l8',c:'libre',n:'Ultimate frisbee',e:'jov',t:30,en:3,r:'Como el fútbol americano pero con frisbee y sin contacto. Muy bueno para jóvenes.',p:['Cancha con una zona de gol en cada extremo.','Se avanza solo con pases: quien tiene el frisbee no puede caminar.','Si el frisbee cae o lo interceptan, la posesión pasa al rival.','Gol si un jugador ataja el frisbee dentro de la zona rival.'],pt:'Partido a 7 goles o 25 minutos. 50 al ganador.',s:'Sin contacto: si chocan, falta.',b:'',m:[['fri',2],['cob',8]]},
+
+{id:'s1',c:'salon',n:'Pictionary bíblico gigante',e:'ambos',t:30,en:1,r:'Un jugador dibuja en papelógrafo una historia o personaje bíblico y su equipo adivina.',p:['Prepará tarjetas con historias, personajes y objetos bíblicos.','Pasa un dibujante por equipo a la vez y ve la misma tarjeta.','No se puede escribir ni hablar. Tienen 60 segundos.','El primer equipo en adivinar se lleva el punto.'],pt:'10 puntos por acierto. 15 tarjetas por partida.',s:'',b:'Es bíblico de por sí: sumá tarjetas de parábolas para que sea más difícil.',m:[['pap',15],['mar',1],['imp',1]]},
+{id:'s2',c:'salon',n:'Minuto para ganar',e:'ambos',t:40,en:2,r:'Retos rápidos de 60 segundos que se juegan de a uno o de a dos. Muy divertido de mirar.',p:['Torre de 21 vasos en pirámide y desarmarla en una sola pila.','Galletita en la frente: llevarla a la boca solo con la cara.','Rebotar pelotas de ping-pong para meterlas en vasos.','Mover vasos de una mesa a otra soplando un globo dentro del vaso.'],pt:'10 puntos por reto superado. Elegí 6 retos por sesión.',s:'',b:'',m:[['vas',3],['gal',3],['ppo',1],['glo',1]]},
+{id:'s3',c:'salon',n:'Mímica bíblica',e:'ambos',t:25,en:1,r:'Actuar en silencio historias y personajes de la Biblia para que tu equipo adivine.',p:['Prepará tarjetas de dificultad fácil, media y difícil.','Pasa un actor por turno y elige la dificultad.','Tiene 45 segundos y no puede hablar ni hacer sonidos.','Si su equipo no adivina, el rival puede robar el punto con una respuesta.'],pt:'Fácil 5, media 10, difícil 20.',s:'',b:'Ejemplos: David y Goliat, el hijo pródigo, Jonás y el pez, Zaqueo en el árbol.',m:[['imp',1]]},
+{id:'s4',c:'salon',n:'Relevo de la naranja',e:'ambos',t:15,en:2,r:'El equipo pasa una naranja de cuello a cuello sin usar las manos.',p:['Cada equipo forma una fila.','El primero se pone la naranja entre el mentón y el cuello.','La pasa al siguiente sin manos. Si se cae, vuelve al inicio.','Gana el equipo que la hace llegar al final.'],pt:'40 al ganador.',s:'Armá filas alternando por pares del mismo género para que nadie se sienta incómodo.',b:'',m:[['nar',2]]},
+{id:'s5',c:'salon',n:'Teléfono descompuesto dibujado',e:'ambos',t:20,en:1,r:'Se alternan frase y dibujo en una hoja que va pasando. El final siempre es un desastre.',p:['El primero escribe una frase (por ejemplo, un versículo conocido).','El segundo la dibuja y dobla la hoja para que solo se vea el dibujo.','El tercero escribe lo que cree que es el dibujo, y así sigue.','Al final se lee el recorrido en voz alta.'],pt:'Lo vota el jurado: 30 puntos al recorrido más fiel y 30 al más gracioso.',s:'',b:'',m:[['hoj',1],['lap',1]]},
+{id:'s6',c:'salon',n:'Trivia bíblica con campana',e:'ambos',t:30,en:1,r:'Preguntas de rapidez: responde el que toca la campana primero.',p:['Prepará 30 preguntas en 3 niveles.','Sale un jugador por equipo frente a una mesa con una campana o un timbre.','El primero que toca responde. Si se equivoca, puede responder el rival.','Rotan los jugadores para que participen todos.'],pt:'10, 20 o 30 puntos según el nivel.',s:'',b:'Podés basar las preguntas en el tema del campamento.',m:[['imp',1],['car',1]]},
+{id:'s7',c:'salon',n:'Versículo rompecabezas',e:'ambos',t:20,en:2,r:'Las palabras de un versículo están escondidas por el salón. Hay que encontrarlas y armarlo en orden.',p:['Imprimí un versículo por equipo, de un color distinto, cortado en palabras.','Escondé las palabras por el salón.','El equipo busca solo las de su color y las pega en orden en la pared.','Gana el primero que lo arma completo y lo recita.'],pt:'50 al primero, 20 al segundo.',s:'',b:'Usá el versículo lema del campamento.',m:[['imp',1],['cpa',1]]},
+{id:'s8',c:'salon',n:'Islas musicales',e:'ambos',t:15,en:2,r:'Como las sillas musicales, pero en equipo: todos tienen que caber en islas de papel cada vez más chicas.',p:['Poné papelógrafos en el piso, uno por equipo.','Suena la música y todos bailan alrededor.','Cuando para, todo el equipo tiene que estar sobre su papel, sin pisar el piso.','En cada ronda se dobla el papel a la mitad.'],pt:'Gana el equipo que aguanta más rondas: 40 puntos.',s:'',b:'',m:[['pap',4],['par',1]]},
+
+{id:'m1',c:'sobremesa',n:'Palabra prohibida',e:'ambos',t:20,en:1,r:'Hacé adivinar una palabra sin decir las palabras prohibidas que trae la tarjeta.',p:['Cada tarjeta tiene la palabra a adivinar y 4 palabras prohibidas.','Un jugador describe durante 1 minuto.','Si dice una prohibida, la tarjeta pasa al rival.','Se alternan los equipos.'],pt:'5 puntos por palabra adivinada.',s:'',b:'Mezclá palabras bíblicas con otras de la vida diaria.',m:[['imp',1]]},
+{id:'m2',c:'sobremesa',n:'Canta la palabra',e:'ambos',t:15,en:1,r:'El líder dice una palabra y los equipos cantan una canción que la contenga.',p:['El líder dice una palabra, por ejemplo: corazón, fuego, cielo.','Los equipos se alternan cantando un fragmento que la contenga.','No se puede repetir una canción.','Pierde la ronda el equipo que tarda más de 10 segundos.'],pt:'10 puntos por ronda. Doble si es una canción cristiana.',s:'',b:'',m:[]},
+{id:'m3',c:'sobremesa',n:'Tararea y adivina',e:'ambos',t:15,en:1,r:'Un jugador tararea una canción sin letra y su equipo tiene que adivinarla.',p:['El jugador recibe el nombre de una canción en el celular.','La tararea sin decir la letra.','Su equipo tiene 30 segundos para adivinarla.','Si no aciertan, el rival puede robar.'],pt:'10 puntos por acierto.',s:'',b:'Usá alabanzas que conozcan en tu iglesia.',m:[['par',1]]},
+{id:'m4',c:'sobremesa',n:'Dos verdades y una mentira',e:'ambos',t:20,en:1,r:'Cada jugador cuenta tres cosas sobre sí mismo y el rival adivina cuál es mentira.',p:['Un jugador dice dos verdades y una mentira sobre su vida.','El equipo rival debate y elige cuál es la mentira.','Si aciertan, suman ellos. Si no, suma el que contó.','Sirve mucho para que se conozcan el primer día.'],pt:'5 puntos por ronda.',s:'',b:'',m:[]},
+{id:'m5',c:'sobremesa',n:'El guiñador',e:'ambos',t:20,en:1,r:'Un jugador secreto elimina a otros guiñándoles el ojo. Hay que descubrirlo.',p:['Todos sacan un papelito. El que tiene una X es el guiñador.','Se sientan en ronda mirándose.','Si el guiñador te guiña, contás hasta 5 y salís del juego de forma dramática.','Si alguien sospecha, acusa. Si se equivoca, sale él.'],pt:'Mezclá los equipos: 10 puntos al equipo del que lo descubre.',s:'',b:'',m:[['hoj',1]]},
+{id:'m6',c:'sobremesa',n:'Tutti frutti por equipos',e:'ambos',t:20,en:1,r:'El Stop de siempre: palabras por categoría con una letra al azar.',p:['Cada equipo tiene una hoja con categorías: nombre, país, libro bíblico, comida, objeto.','Se elige una letra al azar.','El primero que completa todo grita "¡Stop!" y todos dejan de escribir.','Se comparan las respuestas.'],pt:'10 por respuesta única, 5 si se repite con el rival.',s:'',b:'Sumá categorías bíblicas: personaje, libro, lugar.',m:[['hoj',1],['lap',1]]},
+{id:'m7',c:'sobremesa',n:'Galletita a la boca',e:'ambos',t:10,en:1,r:'Con la galletita en la frente, llevarla a la boca solo moviendo la cara.',p:['Sale un jugador por equipo, con la cabeza hacia atrás.','Se le pone una galletita en la frente.','Al silbato, tiene que llevarla a la boca sin manos.','Si se cae, vuelve a empezar.'],pt:'10 puntos por ronda. Jugá 5 rondas.',s:'',b:'',m:[['gal',2]]},
+{id:'m8',c:'sobremesa',n:'Papelitos con sorbete',e:'ambos',t:10,en:1,r:'Pasar papelitos de un plato a otro aspirando con un sorbete.',p:['Cada jugador tiene un sorbete y un plato con 10 papelitos.','Tiene que pasarlos aspirando a un plato vacío a un metro.','Tienen 1 minuto.','Juegan 3 por equipo a la vez.'],pt:'1 punto por papelito pasado.',s:'',b:'',m:[['sor',1],['pld',1],['hoj',1]]},
+
+{id:'n1',c:'noche',n:'Luciérnagas',e:'ambos',t:40,en:3,r:'Líderes escondidos encienden la linterna unos segundos cada minuto. Los equipos tienen que encontrarlos.',p:['De 4 a 6 líderes se esconden en una zona marcada, cada uno con linterna y pulseras luminosas.','Cada minuto prenden la linterna 3 segundos.','Al encontrar a un líder, cada jugador recibe una pulsera y el líder cambia de escondite.','Al final se cuentan las pulseras de cada equipo.'],pt:'5 puntos por pulsera.',s:'Delimitá bien la zona y contá a los chicos al empezar y al terminar.',b:'Al cerrar, leé Mateo 5:14-16: ustedes son la luz del mundo.',m:[['lin',4],['pul',1]]},
+{id:'n2',c:'noche',n:'Captura la bandera luminosa',e:'ambos',t:45,en:3,r:'La bandera de siempre, pero de noche: cada jugador lleva una pulsera luminosa del color de su equipo.',p:['Igual que la versión de día, con la bandera envuelta en pulseras luminosas.','En lugar de quitar la cola, te tocan con las dos manos y vas a la cárcel.','Los líderes vigilan con linterna los bordes del campo.','Gana quien lleva la bandera rival a su campo.'],pt:'60 puntos por ronda ganada.',s:'Solo en campo abierto y sin pozos. Prohibido correr fuera de los límites.',b:'',m:[['pul',1],['tel',2],['lin',2],['sil',1]]},
+{id:'n3',c:'noche',n:'Contrabandistas',e:'ambos',t:40,en:3,r:'Un equipo intenta llevar mercadería a la base y el otro la vigila con linternas.',p:['El equipo atacante tiene que llevar tapitas desde un punto de partida hasta su base.','Los guardias tienen 4 linternas. Si iluminan a un atacante y dicen su nombre, él vuelve al inicio.','Ronda de 15 minutos y después se cambian los roles.','Gana el equipo que llevó más tapitas.'],pt:'2 puntos por tapita entregada.',s:'Zona delimitada y sin desniveles. Los guardias no corren tras nadie.',b:'',m:[['lin',4],['tap',60]]},
+{id:'n4',c:'noche',n:'Búsqueda del tesoro nocturna',e:'ambos',t:45,en:2,r:'Pistas marcadas con cinta reflectiva que solo aparecen al alumbrarlas con la linterna.',p:['Pegá cinta reflectiva en árboles y postes para marcar el camino.','Cada equipo tiene una linterna y la primera pista.','Cada pista lleva a la siguiente. Usá rutas distintas por equipo.','El tesoro final puede ser un premio para compartir.'],pt:'80 al primero, 40 al segundo.',s:'Cada grupo con un líder adulto.',b:'',m:[['ref',1],['lin',2],['imp',1],['car',1]]},
+{id:'n5',c:'noche',n:'Sardinas',e:'ambos',t:30,en:2,r:'Las escondidas al revés: uno se esconde y quien lo encuentra se esconde con él.',p:['Un jugador se esconde dentro de una zona delimitada.','Los demás lo buscan por separado.','Quien lo encuentra se mete en silencio en el mismo escondite.','El último en encontrarlos pierde. Hacé varias rondas.'],pt:'10 puntos al equipo que tenga más jugadores dentro del escondite en cada ronda.',s:'Zona cerrada y con líderes en los bordes. Nadie fuera de los límites.',b:'',m:[]},
+{id:'n6',c:'noche',n:'Fogón de historias encadenadas',e:'ambos',t:30,en:1,r:'Alrededor del fuego, cada equipo arma una historia con una frase por persona.',p:['El líder da el comienzo: "Era la última noche del campamento y…".','Cada jugador agrega una frase, en ronda.','Cada equipo tiene 5 minutos.','El público vota con aplausos la mejor historia.'],pt:'40 puntos a la más aplaudida.',s:'Un adulto a cargo del fuego y un balde de agua al lado.',b:'Buen momento para un testimonio o una reflexión corta.',m:[['len',2],['bal',1]]},
+{id:'n7',c:'noche',n:'Fútbol luminoso',e:'ambos',t:30,en:3,r:'Partido nocturno con pelota LED y jugadores con pulseras luminosas.',p:['Cada jugador lleva una pulsera del color de su equipo.','Marcá los arcos con botellas y pulseras luminosas.','Jueguen 2 tiempos de 12 minutos con cambios libres.','Si hay muchos, hacé rotar grupos de 7.'],pt:'50 al ganador, 20 por empate.',s:'Hacelo en cancha conocida y con buena luz en los bordes.',b:'',m:[['led',1],['pul',1],['cob',4]]},
+{id:'n8',c:'noche',n:'Pintura con luz',e:'jov',t:30,en:1,r:'Con un celular en modo nocturno o de larga exposición, los equipos escriben palabras en el aire con linternas.',p:['Cada equipo recibe una palabra o un versículo corto.','Con linternas, la escriben en el aire mientras el celular saca la foto.','Tienen 3 intentos.','Se proyectan las fotos y el jurado vota.'],pt:'40 a la más clara, 20 a la más creativa.',s:'',b:'Usá palabras como Luz, Fe o Jesús.',m:[['lin',4]]},
+
+{id:'p1',c:'pileta',n:'Relevo del vaso agujereado',e:'ambos',t:20,en:2,r:'Llevar agua con vasos agujereados para llenar el balde del equipo.',p:['Cada equipo tiene un balde en el borde opuesto de la pileta.','Por turnos, cargan agua en un vaso agujereado y la llevan caminando por el agua hasta el balde.','En 5 minutos, gana el balde más lleno.','Variante: pasar el vaso por encima de la cabeza en fila.'],pt:'50 al balde más lleno.',s:'Fuera del agua se camina: prohibido correr por el borde.',b:'',m:[['vas',1],['bal',2]]},
+{id:'p2',c:'pileta',n:'Vóley acuático',e:'ambos',t:30,en:2,r:'Vóley con pelota de playa y una cuerda cruzando la pileta.',p:['Cruzá una cuerda de lado a lado a 1,5 m del agua.','Juegan 6 contra 6, con rotación.','Vale cualquier cantidad de toques.','Partidos a 15 puntos.'],pt:'40 al ganador de cada partido.',s:'Solo en la parte donde hacen pie.',b:'',m:[['pla',2],['cfi',1]]},
+{id:'p3',c:'pileta',n:'Buceo del tesoro',e:'ambos',t:20,en:2,r:'Piedras pintadas de colores en el fondo: cada equipo busca las de su color.',p:['Pintá 20 piedras de un color por equipo y algunas doradas que valen más.','Tiralas al fondo en la zona de profundidad media.','Al silbato, todos se zambullen a buscarlas.','Se cuentan al cabo de 3 minutos.'],pt:'5 por piedra y 20 por cada dorada.',s:'Solo nadadores seguros. Guardavidas atento a quienes se quedan abajo.',b:'',m:[['pin',2],['pie',45]]},
+{id:'p4',c:'pileta',n:'Regata de barcos de cartón',e:'jov',t:60,en:2,r:'Cada equipo construye un barco con cartón y cinta y lo cruza tripulado.',p:['Dales 30 minutos para construir con cartón y cinta de embalar.','Dos tripulantes por barco.','Tienen que cruzar el ancho de la pileta remando con las manos.','Premio extra al barco más lindo.'],pt:'60 al que llega primero y 20 al diseño.',s:'Probalo en la parte donde hacen pie. Juntá el cartón al terminar para no tapar el filtro.',b:'Se puede relacionar con el arca de Noé o la barca de los discípulos.',m:[['cja',6],['cem',6]]},
+{id:'p5',c:'pileta',n:'Sandía engrasada',e:'ambos',t:20,en:3,r:'Una sandía untada con vaselina: hay que llevarla al borde propio. Resbala muchísimo.',p:['Untá la sandía con vaselina.','Ponela en el centro de la pileta.','Cada equipo intenta llevarla a su borde.','Al final, ¡se comen la sandía! Lavala antes.'],pt:'40 por ronda, al mejor de 3.',s:'Solo donde hacen pie. Prohibido hundir o retener a otro jugador.',b:'',m:[['san',2],['vsl',1]]},
+{id:'p6',c:'pileta',n:'Carrera de churros',e:'ambos',t:20,en:2,r:'Montados sobre un churro de pileta como si fuera un caballo, cruzan la pileta.',p:['Juegan dos jugadores a la vez, uno por equipo.','Montados en el churro, cruzan remando con las manos.','Si se caen, vuelven a subir donde están.','Relevo hasta que pasen todos.'],pt:'50 al equipo que termina primero.',s:'',b:'',m:[['chu',4]]},
+{id:'p7',c:'pileta',n:'Tren en colchoneta',e:'ambos',t:20,en:2,r:'Cuatro jugadores sobre una colchoneta reman con las manos hasta el otro lado.',p:['Suben 4 jugadores a la colchoneta.','Reman con las manos de un borde al otro.','Bajan y suben los siguientes 4.','Gana el equipo que cruza primero con todos.'],pt:'50 al ganador.',s:'',b:'',m:[['col',2]]},
+{id:'p8',c:'pileta',n:'Pañuelo acuático',e:'ambos',t:20,en:2,r:'El juego del pañuelo, pero nadando hacia una pelota en el centro.',p:['Cada equipo se numera y se ubica en un borde.','El líder tira la pelota al centro y dice un número.','Los dos jugadores con ese número nadan a buscarla.','El que la lleva a su borde suma.'],pt:'10 por pelota.',s:'Solo nadadores seguros. Dos números a la vez como máximo.',b:'',m:[['pla',1]]},
+
+// ---------- Estilo EE.UU. ----------
+{id:'u1',c:'libre',o:'us',n:'Gaga ball',e:'ambos',t:30,en:3,r:'El juego más famoso de los campamentos de EE.UU.: un quemado suave dentro de un corral, pegándole a la pelota con la mano.',p:['Armá un corral de unos 6 m de ancho con bancos o tablones de canto.','Todos arrancan con una mano tocando la pared. El líder tira la pelota y todos gritan "¡Ga!", "¡Ga!" y "¡Go!" en los tres piques.','La pelota solo se golpea con la mano, no se agarra. Si te toca debajo de la rodilla, salís.','Si la sacás del corral o la tocás dos veces seguidas, salís. El último que queda gana.'],pt:'Cada ronda, 10 puntos por cada jugador del equipo que quede entre los últimos 5.',s:'Solo vale debajo de la rodilla. Que jueguen chicos de edades parecidas.',b:'',m:[['pbl',1],['ban',8]]},
+{id:'u2',c:'libre',o:'us',n:'Scatterball',e:'ambos',t:20,en:3,r:'Todos contra todos con una pelota blanda. Si te quemaron, te sentás, pero desde el piso podés seguir jugando.',p:['Todos tocan la pelota, el líder la tira al aire y todos se dispersan.','Quien agarra la pelota puede dar solo dos pasos y tira para quemar a alguien.','Si te queman, te sentás donde estás. Sentado podés atajar o agarrar pelotas que pasan cerca.','Si un sentado ataja un tiro, el que tiró se sienta. Gana el último de pie.'],pt:'Jugá 4 rondas: 20 puntos al equipo del ganador de cada una.',s:'Solo de los hombros para abajo.',b:'',m:[['pbl',1]]},
+{id:'u3',c:'libre',o:'us',n:'Kickball con resbaladero',e:'ambos',t:40,en:3,r:'Béisbol pateando una pelota grande, con una lona mojada y jabonosa entre bases para tirarse de panza.',p:['Armá un diamante con 4 bases. Entre segunda y tercera poné la lona mojada con un poco de jabón.','El lanzador hace rodar la pelota y el bateador la patea.','Para eliminar a un corredor, hay que atrapar la pelota en el aire o tocar la base antes de que llegue.','Se juegan 3 entradas por equipo.'],pt:'5 puntos por carrera. 30 al ganador del partido.',s:'Sacá piedras y palos de debajo de la lona. Poco jabón y lejos de la cara.',b:'',m:[['kic',1],['lon',1],['jab',1],['man',1],['cob',4]]},
+{id:'u4',c:'libre',o:'us',n:'Congelados con globos de agua',e:'ambos',t:25,en:3,r:'Una mancha congelada donde los perseguidores congelan con globos de agua.',p:['Un equipo persigue con un balde de globos. El otro corre dentro de una zona marcada.','Si te revienta un globo encima, te congelás con los brazos abiertos.','Un compañero te descongela pasando por debajo de tu brazo.','A los 5 minutos se cuenta a los congelados y se cambian los roles.'],pt:'5 puntos por cada rival congelado al final de la ronda.',s:'Globos a la cintura o más abajo, nunca a la cara.',b:'',m:[['glA',3],['bal',2]]},
+{id:'u5',c:'salon',o:'us',n:'Torre de fideos y malvaviscos',e:'ambos',t:20,en:1,r:'Construir la torre más alta que se sostenga sola, usando solo fideos secos y malvaviscos.',p:['Armá grupos de 4 dentro de cada equipo.','Cada grupo recibe 30 fideos y 15 malvaviscos.','Tienen 12 minutos. No vale sostener la torre ni pegarla a la mesa.','Se mide al terminar el tiempo.'],pt:'30 puntos a la más alta, 20 a la segunda y 10 a la tercera.',s:'',b:'Mateo 7:24-27: construir sobre la roca.',m:[['fid',2],['mal',2]]},
+{id:'u6',c:'salon',o:'us',n:'Básquet sentado',e:'ambos',t:25,en:2,r:'Todos juegan sentados en sillas que no pueden mover. Solo se avanza con pases.',p:['Cada jugador ubica su silla donde quiera antes de la ronda, y después no la mueve más.','Los arcos son baldes sobre una mesa en cada extremo.','La pelota avanza solo con pases entre sentados. Si alguien se levanta, la pelota pasa al rival.','Rondas de 5 minutos. Se pueden reubicar las sillas entre ronda y ronda.'],pt:'2 puntos por canasta.',s:'',b:'',m:[['pla',1],['bal',2],['sll',20]]},
+{id:'u7',c:'salon',o:'us',n:'Bingo bíblico',e:'ambos',t:25,en:1,r:'Cartones con personajes, libros y lugares bíblicos. El líder lee pistas en lugar de números.',p:['Imprimí cartones de 4×4 con nombres bíblicos mezclados.','El líder lee una pista, por ejemplo "construyó un arca".','Quien tiene la respuesta en su cartón la marca.','Primero se juega a línea y después a cartón lleno.'],pt:'10 por línea y 30 por cartón lleno, para el equipo del jugador.',s:'',b:'Es bíblico de por sí: hacé las pistas sobre el tema del campamento.',m:[['imp',1],['lap',2],['car',1]]},
+{id:'u8',c:'salon',o:'us',n:'Búsqueda bíblica para la vida',e:'ambos',t:20,en:1,r:'Una variante de la clásica búsqueda de versículos: se buscan historias y pasajes para situaciones de la vida.',p:['Todos con su Biblia cerrada.','El líder dice una historia ("David y Goliat") o una situación ("cuando tengo miedo").','El primero que encuentra un pasaje que corresponde se pone de pie y lo lee.','El líder valida la respuesta.'],pt:'10 puntos por respuesta válida.',s:'',b:'Ideal antes de un devocional.',m:[['bib',40]]},
+{id:'u9',c:'sobremesa',o:'us',n:'Moneda en el mentón',e:'ambos',t:10,en:1,r:'Todos con una moneda en equilibrio sobre el mentón intentan hacerle caer la moneda a los demás.',p:['Todos se paran con la cabeza hacia atrás y una moneda sobre el mentón.','Al silbato, intentan voltear la moneda de los demás con las manos.','Si se te cae, salís.','Gana el último que mantiene la moneda.'],pt:'20 puntos al equipo del ganador de cada ronda.',s:'Nada de empujones: solo se toca la moneda.',b:'',m:[['mon',40]]},
+{id:'u10',c:'sobremesa',o:'us',n:'Pajarito y gusanos',e:'ambos',t:15,en:1,r:'La mamá pájaro saca gusanitos de la "tierra" con palitos y se los pasa al pichón, que los deja caer en el nido.',p:['Juega una pareja por equipo. Usá un plato con galletitas molidas como tierra y gomitas como gusanos.','La mamá saca gusanos con dos palitos de brochette.','Se los pasa al pichón, que tiene que dejarlos en un vaso usando solo la boca.','Tienen 30 segundos por ronda.'],pt:'2 puntos por gusano en el nido.',s:'Que el pichón no trague apurado: los gusanos van al vaso.',b:'',m:[['gom',2],['gal',2],['bro',1],['vas',1]]},
+{id:'u11',c:'noche',o:'us',n:'Grog',e:'ambos',t:40,en:3,r:'Un monstruo congela a todos los que toca. La única forma de vencerlo es armar una linterna escondida en partes e iluminarlo.',p:['Desarmá dos linternas (una por equipo) y escondé las piezas en la zona: carcasa, pilas, foco y tapa.','Un líder disfrazado hace de Grog. Si te toca, quedás congelado hasta que un compañero te toque.','Cada equipo busca las piezas de su linterna.','Gana el primer equipo que arma su linterna y alumbra al Grog.'],pt:'80 al equipo que vence al Grog.',s:'Zona marcada y revisada de día. El Grog camina, no corre.',b:'Juan 1:5: la luz resplandece en las tinieblas.',m:[['lin',2],['ref',1]]},
+{id:'u12',c:'noche',o:'us',n:'Iglesia subterránea',e:'ambos',t:45,en:3,r:'Los equipos rescatan "Biblias" escondidas y las llevan a su base sin que los guardias los atrapen. Viene de una dinámica muy usada en EE.UU. sobre la iglesia perseguida.',p:['Escondé pulseras luminosas (las "Biblias") por la zona.','De 4 a 6 líderes son guardias con linterna. Si te iluminan y dicen tu nombre, entregás lo que llevás y volvés a tu base.','Cada jugador puede llevar una sola Biblia por vez.','Gana el equipo que junta más en 30 minutos.'],pt:'5 puntos por Biblia en la base.',s:'Los guardias no persiguen corriendo. Nadie sale de los límites.',b:'Cerrá contando cómo hoy hay cristianos que pasan Biblias a escondidas en países donde están prohibidas.',m:[['pul',2],['lin',4]]},
+{id:'u13',c:'noche',o:'us',n:'Clue en vivo',e:'jov',t:40,en:2,r:'Un misterio de noche: hay que encontrar un peluche y un objeto escondidos mientras un culpable secreto, con linterna, va atrapando jugadores.',p:['Un líder esconde el peluche (la víctima) y un objeto gracioso (el arma) en el edificio.','Al azar se elige un culpable secreto que lleva la linterna escondida.','Si el culpable te alumbra, quedás atrapado y volvés a la sala central.','El equipo gana si encuentra la víctima y el arma, y adivina quién es el culpable.'],pt:'40 por encontrar los objetos y 40 por acertar el culpable.',s:'Solo dentro del edificio, con los pasillos despejados.',b:'',m:[['pel',1],['lin',1]]},
+{id:'u14',c:'pileta',o:'us',n:'Buceo luminoso nocturno',e:'ambos',t:20,en:2,r:'Una versión de la fiesta de pulseras luminosas en la pileta: se tiran pulseras al agua de noche y cada equipo junta las de su color.',p:['Tirá pulseras de dos colores, mezcladas, en la zona donde se hace pie.','Al silbato, cada equipo junta solo las de su color.','Las de otro color restan si las sacás.','Tienen 3 minutos.'],pt:'2 puntos por pulsera de tu color, menos 2 por cada una ajena.',s:'Solo con las luces de la pileta encendidas, un guardavidas mirando y sin saltos de cabeza.',b:'',m:[['pul',1]]},
+{id:'u15',c:'pileta',o:'us',n:'Guerra de churros',e:'ambos',t:20,en:2,r:'Cada jugador con un churro tiene que empujar pelotas al lado rival sin tocarlas con las manos.',p:['Dividí la pileta en dos mitades con una cuerda flotando.','Tirá 4 pelotas de playa al centro.','Con los churros, cada equipo intenta mandar las pelotas a la mitad rival.','Al silbato, cada pelota en tu mitad suma para el rival.'],pt:'10 puntos por pelota en la mitad rival, en rondas de 3 minutos.',s:'Nunca se golpea a una persona con el churro.',b:'',m:[['chu',8],['pla',4],['cfi',1]]},
+
+// ---------- Ingeniosos y nuevos ----------
+{id:'i1',c:'libre',o:'ing',n:'Survivor: prueba de inmunidad',e:'ambos',t:60,en:3,r:'Como en el reality: una prueba larga en etapas que mezcla fuerza, destreza y cabeza. Solo gana el equipo que termina todas.',p:['Etapa 1: todo el equipo lleva 10 objetos de una punta a otra del campo, de a uno, sin que nadie camine solo.','Etapa 2: desatar una cuerda llena de nudos para liberar una bolsa con piezas.','Etapa 3: armar un rompecabezas de cartón con las piezas. La imagen es la clave final.','Etapa 4: decir la clave a gritos frente al "conductor".'],pt:'100 puntos al ganador. Es la prueba ideal para el cierre del último día.',s:'Agua y sombra en cada etapa.',b:'La clave final puede ser el versículo lema del campamento.',m:[['cfi',2],['bol',2],['imp',1],['cja',2],['cpa',2]]},
+{id:'i2',c:'libre',o:'ing',n:'Ta-te-ti en relevos',e:'ambos',t:15,en:3,r:'Un ta-te-ti gigante dibujado en el pasto, pero cada movimiento se hace corriendo y en relevos.',p:['Dibujá una grilla de 3×3 con cinta a 15 m de la salida.','Cada equipo tiene 3 cintas de su color.','Uno por vez corre y deja una cinta en un casillero. Cuando se usan las 3, se corre para mover una.','Gana quien hace línea primero.'],pt:'10 puntos por partida, al mejor de 7.',s:'',b:'',m:[['cpa',2],['ctl',1]]},
+{id:'i3',c:'libre',o:'ing',n:'Fútbol a ciegas guiado',e:'ambos',t:20,en:2,r:'Los jugadores tienen los ojos vendados y cada uno tiene un guía que solo puede hablarle, sin tocarlo.',p:['Armá parejas: uno vendado y su guía fuera de la cancha.','En cancha solo juegan los vendados, 5 por equipo.','Los guías gritan instrucciones desde el borde.','Tiempos de 5 minutos, y después se cambian los roles.'],pt:'10 por gol.',s:'Pelota de playa liviana y sin correr: se camina rápido.',b:'Sirve para hablar de escuchar la voz del Buen Pastor (Juan 10:27).',m:[['ven',1],['pla',1],['cob',4]]},
+{id:'i4',c:'libre',o:'ing',n:'Esquíes gigantes',e:'ambos',t:20,en:2,r:'Cuatro jugadores con los pies en dos tablones compartidos tienen que caminar en perfecta sincronía.',p:['Atá 4 lazos de soga a cada tablón para meter los pies.','Suben 4 jugadores y caminan juntos hasta un cono y vuelven.','Si alguien se baja, vuelven a empezar desde donde están.','Relevo hasta que pasen todos los grupos.'],pt:'50 al equipo que termina primero.',s:'Terreno parejo y blando.',b:'',m:[['tab',4],['cfi',1]]},
+{id:'i5',c:'libre',o:'ing',n:'Telaraña',e:'ambos',t:30,en:2,r:'Una red de soga entre dos árboles. Todo el equipo tiene que pasar al otro lado por los huecos sin tocar la soga.',p:['Tejé una red con huecos de distintos tamaños entre dos árboles.','Cada hueco se puede usar una sola vez.','Si alguien toca la soga, todo el equipo vuelve a empezar.','Se toma el tiempo de cada equipo.'],pt:'60 al tiempo más corto.',s:'Los que pasan alzados van siempre sostenidos de los hombros y las piernas, nunca de cabeza.',b:'Eclesiastés 4:9-12: mejores son dos que uno.',m:[['cfi',3]]},
+{id:'i6',c:'salon',o:'ing',n:'Hipopótamos humanos',e:'ambos',t:20,en:3,r:'Como el juego de mesa de los hipopótamos glotones: un jugador acostado sobre una manta es empujado por sus compañeros para atrapar pelotitas con un canasto.',p:['Desparramá 50 pelotitas en el centro del salón.','Cada equipo pone un "hipopótamo" boca abajo sobre una manta, con un canasto en las manos.','Dos compañeros lo toman de los pies, lo empujan al centro y lo tiran de vuelta.','Al traerlo, vacían el canasto. Rondas de 2 minutos.'],pt:'1 punto por pelotita.',s:'Piso liso y sin sillas cerca. El hipopótamo no levanta la cabeza.',b:'',m:[['pls',1],['cst',2],['mnt',2]]},
+{id:'i7',c:'salon',o:'ing',n:'Escape room bíblico',e:'ambos',t:70,en:2,x:1,r:'Pablo y Silas están presos en Filipos y el equipo tiene 30 minutos para liberarlos antes del amanecer. Tres escuadras resuelven acertijos al mismo tiempo y al final se unen. Abajo tenés la guía completa.',p:['Mientras un equipo juega el escape room (30 minutos), el otro hace otro juego en paralelo. Después se cambian.','Cada equipo se divide en 3 escuadras de 6 o 7 personas. Cada escuadra abre una caja con candado.','Las tres cajas tienen pedazos de una carta. Armada, dice la prueba final.','Entre un equipo y otro hay 10 minutos para dejar la sala lista de nuevo.'],pt:'80 al equipo que sale más rápido. Menos 5 por cada pista pedida. Si nadie sale, 30 al que llegó más lejos.',s:'La puerta nunca se cierra con llave de verdad. Luz suficiente para caminar sin tropezar.',b:'Hechos 16:16-34: Pablo y Silas en la cárcel de Filipos.',m:[['cnd',3],['cjp',3],['imp',2],['gla',1],['bib',7],['lin',2],['par',1],['mnt',4],['car',1]]},
+{id:'i8',c:'salon',o:'ing',n:'100 acampantes dijeron',e:'ambos',t:30,en:1,r:'El concurso de la tele (Family Feud o "100 argentinos dijeron"), con respuestas de una encuesta hecha a los mismos acampantes el primer día.',p:['El primer día, pasá una encuesta corta: "Algo que no puede faltar en un campamento", "Un personaje bíblico valiente", etc.','Contá las respuestas y armá un tablero en papelógrafo con las 5 más votadas.','Pasan dos jugadores a la campana. El que toca primero responde y su equipo intenta sacar todo el tablero.','Con 3 errores, el rival puede robar con una sola respuesta.'],pt:'Los puntos son los votos de cada respuesta.',s:'',b:'',m:[['hoj',1],['pap',8],['mar',1],['tim',1]]},
+{id:'i9',c:'salon',o:'ing',n:'¿Qué hay en la caja?',e:'ambos',t:15,en:1,r:'Meter la mano sin mirar en una caja con cosas raras y adivinar qué es. Las caras de los que pasan son el show.',p:['Prepará 6 cajas con un agujero para la mano y algo raro adentro: gelatina, fideos cocidos, una esponja mojada.','Sale un jugador por equipo y mete la mano.','Tiene 20 segundos para adivinar.','El público puede ver qué hay, el jugador no.'],pt:'10 por acierto.',s:'Nada vivo ni filoso. Avisá antes a quienes tengan alergias.',b:'',m:[['cja',6],['gel',2],['fid',1]]},
+{id:'i10',c:'sobremesa',o:'ing',n:'Adivina con emojis',e:'ambos',t:15,en:1,r:'Historias bíblicas, películas o alabanzas escritas solo con emojis. El primer equipo que adivina suma.',p:['Prepará 20 tarjetas o diapositivas con emojis. Por ejemplo, 🐋👨‍🦰🙏 para Jonás.','El líder muestra una por vez.','El primero que grita la respuesta correcta suma para su equipo.','Si se equivoca, el rival tiene 5 segundos para responder.'],pt:'10 por acierto.',s:'',b:'Mezclá historias del Antiguo y del Nuevo Testamento.',m:[['imp',1]]},
+{id:'i11',c:'sobremesa',o:'ing',n:'¿Qué líder es?',e:'ambos',t:15,en:1,r:'Fotos de cuando los líderes eran chicos y datos curiosos sobre ellos: hay que adivinar quién es quién.',p:['Pedí a los líderes fotos de infancia y un dato curioso de cada uno.','Mostrá la foto o leé el dato.','Cada equipo anota en secreto a qué líder corresponde.','Se revela con aplausos.'],pt:'10 por acierto.',s:'',b:'',m:[['imp',1],['hoj',1]]},
+{id:'i12',c:'sobremesa',o:'ing',n:'No te rías',e:'ambos',t:10,en:1,r:'Un jugador con un trago de agua en la boca. Un rival tiene 30 segundos para hacerlo reír sin tocarlo.',p:['El que aguanta toma un trago de agua y no puede tragarlo.','Un rival se para frente a él y hace caras, chistes o imitaciones.','Si escupe o traga, gana el rival.','Usá vasos y hacelo al aire libre o con una toalla delante.'],pt:'10 por ronda ganada.',s:'Que tenga un trago chico de agua, nada más.',b:'',m:[['vas',1]]},
+{id:'i13',c:'noche',o:'ing',n:'Espías en Jericó',e:'ambos',t:30,en:1,r:'Un juego de roles ocultos al estilo Mafia o Lobo: hay espías escondidos en el campamento y el pueblo tiene que descubrirlos.',p:['Cada jugador saca una tarjeta en secreto: pueblo, espía, Rahab (protege a uno por noche) o centinela (pregunta a uno si es espía).','"Llega la noche": todos cierran los ojos y los espías eligen a quién capturar.','"Llega el día": el capturado sale y el pueblo debate y vota a quién expulsar.','Gana el pueblo si expulsa a todos los espías, y los espías si igualan al pueblo.'],pt:'Mezclá los equipos: 5 puntos por cada jugador del equipo que esté en el bando ganador.',s:'',b:'Josué 2: Rahab y los espías.',m:[['imp',1]]},
+{id:'i14',c:'noche',o:'ing',n:'Avión a ciegas',e:'ambos',t:30,en:2,r:'Un jugador vendado tiene que atravesar un campo de obstáculos marcados con luces, guiado solo por la voz de su equipo.',p:['Armá un campo con "minas" (botellas con pulseras luminosas adentro).','El "avión" va vendado. Su equipo lo guía desde el borde, solo con la voz.','Si toca una mina, vuelve a empezar.','Pasan 5 por equipo y se toma el tiempo total.'],pt:'50 al tiempo más corto.',s:'Que el avión camine despacio, con las manos adelante.',b:'',m:[['ven',1],['pul',1],['bot',12]]},
+{id:'i15',c:'noche',o:'ing',n:'Bolos luminosos',e:'ambos',t:20,en:1,r:'Diez botellas con un poco de agua y pulseras luminosas adentro forman los bolos. Una pelota y a tirar en la oscuridad.',p:['Poné un poco de agua y 2 pulseras luminosas en cada botella.','Ubicalas en triángulo, a 6 m.','Cada jugador tiene 2 tiros por turno.','Se suman los bolos de todo el equipo.'],pt:'1 punto por bolo y 5 extra por chuza.',s:'',b:'Génesis 1:3: "Sea la luz".',m:[['bot',10],['pul',1],['pla',1]]},
+{id:'i16',c:'pileta',o:'ing',n:'Carrera de mozos',e:'ambos',t:15,en:2,r:'Cruzar la pileta caminando con una bandeja llena de vasos con agua, sin derramar.',p:['Cada jugador lleva una bandeja con 4 vasos llenos.','Cruza la pileta caminando por la parte donde se hace pie.','Al llegar, vuelca lo que quedó en el balde de su equipo.','Gana el balde más lleno.'],pt:'50 al balde más lleno.',s:'',b:'',m:[['bnd',2],['vas',1],['bal',2]]},
+{id:'i17',c:'pileta',o:'ing',n:'30 pases',e:'ambos',t:15,en:2,r:'Un equipo tiene que dar 30 pases sin que la pelota toque el agua. El otro equipo salpica para molestar, sin tocar a nadie.',p:['El equipo atacante se reparte en la pileta con la pelota.','Cuentan los pases en voz alta.','Los defensores solo pueden salpicar desde el borde.','Si la pelota toca el agua, se vuelve a 0. Después se cambian los roles.'],pt:'Gana el equipo que llega a más pases en 3 minutos: 40 puntos.',s:'',b:'',m:[['pla',1]]},
+// ---------- Tanda 3: más opciones ----------
+{id:'x1',c:'libre',n:'Carrera de carretillas',e:'ambos',t:20,en:3,r:'Uno camina con las manos mientras su compañero lo sostiene de las piernas, como una carretilla.',p:['Armá parejas dentro de cada equipo.','Uno apoya las manos en el piso y el otro lo sostiene de los tobillos.','Recorren 15 metros, cambian de rol y vuelven.','Relevo hasta que pasen todas las parejas.'],pt:'50 al primero, 20 al segundo.',s:'Pasto blando y sin apuro: si la carretilla se cansa, se para.',b:'',m:[['cob',4]]},
+{id:'x2',c:'libre',o:'ing',n:'Vóley con sábanas',e:'ambos',t:25,en:2,r:'Cuatro jugadores sostienen una sábana y lanzan la pelota por encima de la cuerda. El otro equipo la ataja con su sábana.',p:['Atá una cuerda a 2 m de altura.','Cada equipo arma grupos de 4 con una sábana.','Lanzan la pelota tensando la sábana y el rival la ataja con la suya.','Si cae en tu lado, punto para el rival.'],pt:'Partidos a 10 puntos: 40 al ganador.',s:'',b:'',m:[['sab',4],['pla',1],['cfi',1]]},
+{id:'x3',c:'libre',o:'us',n:'Relevo de esponjas',e:'ambos',t:20,en:2,r:'Mojar una esponja en un balde, correr y exprimirla en una botella. Gana la botella más llena.',p:['Poné un balde con agua en la salida y una botella vacía en la meta de cada equipo.','Por turnos, cada uno moja la esponja, corre y la exprime en la botella.','Vuelve y le pasa la esponja al siguiente.','A los 5 minutos se comparan las botellas.'],pt:'50 a la botella más llena.',s:'Ideal para el calor: hacelo antes de la pileta.',b:'',m:[['esp',1],['bal',2],['bot',2]]},
+{id:'x4',c:'libre',n:'Carrera de tres pies',e:'ambos',t:15,en:2,r:'Parejas con un tobillo atado al del compañero corren como si tuvieran tres pies.',p:['Atá el tobillo derecho de uno con el izquierdo del otro.','Corren 20 metros ida y vuelta.','Al volver, desatan y pasan la tira a la siguiente pareja.','Gana el equipo que termina primero.'],pt:'40 al ganador.',s:'Terreno blando: van a caerse.',b:'',m:[['ctl',1],['cob',4]]},
+{id:'x5',c:'libre',n:'Robar el tesoro',e:'ambos',t:20,en:3,r:'El juego del pañuelo: dos jugadores con el mismo número corren a robar el tesoro del centro y volver sin que los toquen.',p:['Los equipos se numeran y se ponen en dos filas enfrentadas.','El líder dice un número y los dos con ese número corren al centro.','El que agarra el tesoro tiene que volver a su fila sin que el otro lo toque.','Si lo tocan, el punto es del rival.'],pt:'10 por tesoro robado.',s:'Tocar, no empujar.',b:'',m:[['tel',1]]},
+{id:'x6',c:'libre',o:'ing',n:'Ataque al fuerte',e:'ambos',t:25,en:3,r:'Cada equipo defiende sus torres de botellas mientras intenta voltear las del rival con pelotas blandas.',p:['Cada equipo pone 6 botellas paradas al fondo de su mitad.','Con pelotas blandas, intentan voltear las botellas rivales sin cruzar la mitad.','Los defensores pueden atajar o desviar con el cuerpo.','Gana el primero que voltea todas las del rival.'],pt:'50 por ronda ganada.',s:'Pelotas blandas y solo debajo de los hombros.',b:'Nehemías 4: unos construían y otros defendían el muro.',m:[['bot',12],['pbl',4]]},
+
+{id:'x7',c:'salon',n:'¿Quién soy?',e:'ambos',t:20,en:1,r:'Un jugador con un personaje bíblico pegado en la frente hace preguntas de sí o no para adivinar quién es.',p:['Escribí personajes bíblicos en notas adhesivas.','Pasa un jugador por equipo y le pegan una en la frente sin que la vea.','Hace preguntas de sí o no a su equipo.','Tiene 1 minuto.'],pt:'10 por acierto.',s:'',b:'Usá personajes poco conocidos para los jóvenes.',m:[['pst',1],['mar',1]]},
+{id:'x8',c:'salon',o:'ing',n:'Dibujo a ciegas',e:'ambos',t:20,en:1,r:'Uno describe un dibujo que solo él ve y su compañero lo dibuja sin verlo. Las comparaciones son lo mejor.',p:['Sentá a una pareja espalda con espalda.','Uno tiene un dibujo simple y lo describe sin decir qué es.','El otro dibuja en un papelógrafo.','A los 2 minutos se comparan.'],pt:'El jurado elige el más parecido: 20 puntos.',s:'',b:'Proverbios 18:13: escuchar bien antes de responder.',m:[['pap',8],['mar',1],['imp',1]]},
+{id:'x9',c:'salon',n:'Frío o caliente',e:'ambos',t:15,en:1,r:'Un jugador busca un objeto escondido y su equipo lo guía solo diciendo "frío", "tibio" o "caliente".',p:['El jugador sale del salón y el otro equipo esconde un objeto.','Entra y lo busca.','Su equipo solo puede decir "frío", "tibio" o "caliente".','Se toma el tiempo.'],pt:'20 al tiempo más corto.',s:'',b:'',m:[]},
+{id:'x10',c:'salon',o:'ing',n:'Torre de vasos con elástico',e:'ambos',t:20,en:2,r:'El equipo arma una pirámide de vasos sin tocarlos, usando una banda elástica con hilos.',p:['Atá 6 hilos a una banda elástica.','Cada jugador tira de un hilo para abrir y cerrar la banda.','Así, agarran y apilan 10 vasos en pirámide.','Gana el primero que la termina.'],pt:'40 al ganador.',s:'',b:'Eclesiastés 4:12: el cordón de tres hilos no se rompe fácilmente.',m:[['vas',1],['ela',1],['hil',1]]},
+{id:'x11',c:'salon',o:'ing',n:'Coreo express',e:'ambos',t:30,en:2,r:'Cada equipo arma en 10 minutos una coreografía para una alabanza y la presenta.',p:['El líder sortea una alabanza para cada equipo.','Tienen 10 minutos para armar la coreografía. Todos participan.','La presentan frente al jurado.','Se vota sincronía, creatividad y energía.'],pt:'50 al ganador y 20 al segundo.',s:'Despejá el salón antes de empezar.',b:'Salmo 150: todo lo que respira alabe al Señor.',m:[['par',1]]},
+{id:'x12',c:'salon',n:'Telaraña de lana',e:'ambos',t:20,en:1,r:'Un ovillo pasa de mano en mano y cada uno comparte algo antes de tirarlo. Al final queda una red que une a todos.',p:['Todos en ronda. El primero agarra la punta, dice su nombre y algo de sí, y tira el ovillo a otro.','Cada uno se queda con un pedazo del hilo y lo vuelve a tirar.','Al final se forma una red.','Para desarmarla, se recorre al revés repitiendo lo que dijo el otro.'],pt:'Sin puntos: ideal para la primera noche.',s:'',b:'1 Corintios 12: un cuerpo, muchos miembros.',m:[['lan',1]]},
+
+{id:'x13',c:'sobremesa',n:'Adivina el sabor',e:'ambos',t:15,en:1,r:'Con los ojos vendados, hay que adivinar qué fruta o jugo se está probando.',p:['Sale un jugador por equipo, vendado.','El líder le da a probar una fruta o un jugo.','Tiene 10 segundos para adivinar.','Cambian los jugadores en cada ronda.'],pt:'10 por acierto.',s:'Preguntá antes por alergias.',b:'Salmo 34:8: gustad y ved que es bueno el Señor.',m:[['fru',1],['ven',1],['vas',1]]},
+{id:'x14',c:'sobremesa',n:'¿Quién es más probable?',e:'ambos',t:15,en:1,r:'El líder lee una frase y todos señalan a la vez a quién de la mesa le pasaría más seguro.',p:['El líder lee: "¿Quién es más probable que se quede dormido en el culto?".','A la cuenta de tres, todos señalan a alguien.','El más señalado cuenta algo sobre eso.','Frases siempre en buena onda.'],pt:'Sin puntos: para reírse juntos.',s:'Nada que pueda avergonzar a alguien.',b:'',m:[['imp',1]]},
+{id:'x15',c:'sobremesa',n:'Trabalenguas',e:'ambos',t:10,en:1,r:'Un jugador por equipo dice un trabalenguas tres veces seguidas sin trabarse.',p:['Prepará trabalenguas de dificultad creciente.','Sale un jugador por equipo.','Lo dice 3 veces rápido.','Si se traba, el turno pasa al rival.'],pt:'10 por trabalenguas superado.',s:'',b:'',m:[['imp',1]]},
+{id:'x16',c:'sobremesa',n:'Completa el versículo',e:'ambos',t:15,en:1,r:'El líder dice la primera mitad de un versículo conocido y el equipo tiene que completarlo.',p:['El líder lee el principio de un versículo.','El primer equipo que golpea la mesa responde.','Si lo completa bien, suma.','Si no, el rival tiene 5 segundos.'],pt:'10 por versículo y 5 extra si dicen la cita.',s:'',b:'Usá los versículos del tema del campamento.',m:[['imp',1]]},
+{id:'x17',c:'sobremesa',n:'Nombre y gesto',e:'ambos',t:10,en:1,r:'Cada uno dice su nombre con un gesto, y el siguiente repite todos los anteriores antes de decir el suyo.',p:['Todos en ronda o en la mesa.','El primero dice su nombre con un gesto.','El segundo repite el del primero y agrega el suyo.','El último tiene que hacer todos.'],pt:'Sin puntos: para aprenderse los nombres el primer día.',s:'',b:'',m:[]},
+{id:'x18',c:'sobremesa',o:'ing',n:'Fútbol de soplido',e:'ambos',t:10,en:1,r:'Sobre la mesa, dos jugadores soplan con sorbetes una pelotita de ping-pong hacia el arco rival.',p:['Marcá un arco con vasos en cada punta de la mesa.','Un jugador de cada equipo, con un sorbete.','Solo se puede soplar: nada de tocar la pelotita.','Partidos de 1 minuto.'],pt:'5 por gol.',s:'',b:'',m:[['ppo',1],['sor',1],['vas',1]]},
+
+{id:'x19',c:'noche',o:'us',n:'Mancha linterna',e:'ambos',t:30,en:3,r:'La mancha de noche: el que la tiene atrapa a los demás alumbrándolos y diciendo su nombre.',p:['Uno o dos jugadores tienen linterna. Los demás se esconden en una zona marcada.','Para atrapar, hay que alumbrar al otro y decir su nombre.','El atrapado va a la cárcel. Un compañero lo libera tocándolo.','Se cambia de linterneros cada 8 minutos.'],pt:'5 por cada atrapado del otro equipo.',s:'Zona revisada de día y sin correr cerca de la pileta.',b:'',m:[['lin',2]]},
+{id:'x20',c:'noche',o:'ing',n:'Zombis luminosos',e:'ambos',t:25,en:3,r:'Unos pocos "zombis" con pulseras luminosas tocan a los demás, que se vuelven zombis. Gana el último humano.',p:['Empiezan 2 zombis con pulseras luminosas.','Si un zombi te toca, te ponés una pulsera y sos zombi.','Los zombis caminan, no corren.','El último humano gana.'],pt:'20 al equipo del último humano.',s:'Zombis caminando, sin agarrones.',b:'Efesios 2:1-5: de muerte a vida.',m:[['pul',1]]},
+{id:'x21',c:'noche',o:'ing',n:'Fotocaza nocturna',e:'jov',t:40,en:2,r:'Una búsqueda del tesoro con fotos: cada equipo tiene que sacar fotos de una lista de cosas en 30 minutos.',p:['Cada equipo recibe una lista: una estrella, un insecto, todo el equipo formando una cruz, una foto con un líder…','Recorren la zona marcada con un celular y una linterna.','Vuelven antes de que termine el tiempo.','Se muestran las fotos.'],pt:'5 por foto válida y 10 extra por la más creativa.',s:'Cada grupo con un líder adulto.',b:'',m:[['cel',2],['lin',2],['imp',1]]},
+{id:'x22',c:'noche',n:'Murciélago y polillas',e:'ambos',t:20,en:2,r:'Un "murciélago" vendado tiene que atrapar a las "polillas" usando su radar: cuando dice "murciélago", ellas responden "polilla".',p:['Todos en una ronda grande que marca el límite.','Adentro, un murciélago vendado y 4 polillas.','Cuando el murciélago dice "¡murciélago!", las polillas responden "¡polilla!".','Si atrapa a una, esa pasa a ser el murciélago.'],pt:'10 por cada polilla atrapada.',s:'La ronda frena al murciélago si se acerca al borde.',b:'',m:[['ven',1]]},
+{id:'x23',c:'noche',o:'ing',n:'Radioteatro bíblico',e:'ambos',t:40,en:1,r:'A oscuras, cada equipo representa una historia bíblica solo con voces y sonidos, como en la radio.',p:['Cada equipo sortea una historia, por ejemplo la tormenta en el mar o Jericó.','Tienen 15 minutos para preparar voces y efectos con lo que haya.','Se apagan las luces y la presentan.','El público vota.'],pt:'50 al más votado.',s:'',b:'Las historias salen de la Biblia: buen momento para una reflexión corta.',m:[['lin',1]]},
+{id:'x24',c:'noche',o:'ing',n:'Carrera de faroles',e:'ambos',t:20,en:2,r:'Un relevo nocturno con botellas luminosas como faroles: si se apaga o se cae, volvés a empezar.',p:['Poné 2 pulseras luminosas dentro de cada botella.','Cada jugador corre hasta el cono con la botella sobre la palma abierta y vuelve.','Si se cae, vuelve a empezar desde la salida.','Gana el equipo que termina primero.'],pt:'40 al ganador.',s:'Recorrido revisado y sin pozos.',b:'Mateo 25: tener las lámparas listas.',m:[['bot',2],['pul',1],['cob',2]]},
+
+{id:'x25',c:'pileta',o:'us',n:'Tiburones y pececitos',e:'ambos',t:20,en:2,r:'Los "tiburones" en el medio de la pileta intentan tocar a los "pececitos" que cruzan de un borde al otro.',p:['Empiezan 2 tiburones en el medio.','Al grito de "¡pececitos!", todos cruzan nadando o caminando.','Si un tiburón te toca, te convertís en tiburón.','El último pececito gana.'],pt:'20 al equipo del último pececito.',s:'Solo donde hacen pie y sin hundir a nadie.',b:'',m:[]},
+{id:'x26',c:'pileta',o:'us',n:'Marco Polo por equipos',e:'ambos',t:20,en:2,r:'El clásico de pileta de EE.UU.: uno con los ojos cerrados dice "Marco" y los demás responden "Polo".',p:['Un jugador cierra los ojos en el medio.','Cuando dice "¡Marco!", todos tienen que responder "¡Polo!".','Se guía por las voces para atrapar a alguien.','El atrapado pasa al medio.'],pt:'5 por cada rival atrapado.',s:'Solo donde hacen pie.',b:'',m:[]},
+{id:'x27',c:'pileta',n:'Relevo de la esponja en la pileta',e:'ambos',t:15,en:2,r:'Desde adentro de la pileta, cargar agua con una esponja y exprimirla en una botella en el borde.',p:['Cada equipo tiene una botella vacía en el borde.','Uno por vez moja la esponja en la pileta, la lleva y la exprime en la botella.','La pasa al siguiente.','En 5 minutos, gana la botella más llena.'],pt:'40 a la botella más llena.',s:'Fuera del agua se camina.',b:'',m:[['esp',1],['bot',2]]},
+{id:'x28',c:'pileta',o:'ing',n:'Caza de tapitas',e:'ambos',t:15,en:2,r:'Cien tapitas de colores flotan en la pileta. Cada equipo junta las de su color.',p:['Tirá tapitas de dos colores, mezcladas.','Al silbato, cada equipo junta solo las de su color.','Las de otro color restan si las sacás.','Tienen 3 minutos.'],pt:'1 punto por tapita de tu color y menos 1 por cada una ajena.',s:'Juntá todas al final para que no tapen el filtro.',b:'',m:[['tpf',1]]},
+{id:'x29',c:'pileta',n:'Rescate con soga',e:'ambos',t:20,en:2,r:'Un compañero flota sobre una colchoneta en el otro extremo y el equipo lo tiene que rescatar tirando de una soga.',p:['Un jugador por equipo, sobre una colchoneta en el otro borde.','El equipo le tira una soga desde su borde.','Él la agarra y el equipo lo arrastra hasta su lado.','Se rota el rescatado.'],pt:'20 por rescate más rápido.',s:'Nunca atar la soga al cuerpo.',b:'Lucas 15: ir a buscar al que está lejos.',m:[['col',2],['cfi',2]]},
+{id:'x30',c:'pileta',n:'Relevo con pelota en la panza',e:'ambos',t:15,en:2,r:'Parejas cruzan la pileta llevando una pelota apretada entre las panzas, sin usar las manos.',p:['Armá parejas.','Ponen una pelota de playa entre las panzas.','Cruzan la pileta caminando sin usar las manos.','Si se cae, vuelven a empezar desde donde están.'],pt:'40 al equipo que termina primero.',s:'Solo donde hacen pie.',b:'',m:[['pla',2]]},
+// ---------- Tanda 4: los más usados en las guías ----------
+{id:'y1',c:'libre',n:'Carrera de bolsas',e:'ambos',t:15,en:3,r:'El clásico de siempre: saltar dentro de una bolsa hasta la meta y volver.',p:['Cada equipo forma una fila con una bolsa.','El primero se mete en la bolsa hasta la cintura y salta hasta el cono.','Vuelve saltando y le pasa la bolsa al siguiente.','Gana el equipo que termina primero.'],pt:'40 al ganador, 20 al segundo.',s:'Pasto blando. Nada de empujones entre filas.',b:'',m:[['bls',2],['cob',2]]},
+{id:'y2',c:'libre',o:'us',n:'Pato, pato, ganso gigante',e:'ambos',t:15,en:3,r:'La versión para jóvenes del clásico: una ronda enorme y persecuciones a toda velocidad.',p:['Todos sentados en una ronda grande.','Uno camina por afuera tocando cabezas: "pato, pato, pato…".','Cuando dice "¡ganso!", ese se levanta y lo persigue una vuelta completa.','Si el que camina llega al lugar libre sin que lo toquen, se salva.'],pt:'5 por cada vuelta ganada.',s:'Ronda en pasto y lejos de árboles.',b:'',m:[]},
+{id:'y3',c:'libre',n:'Luz roja, luz verde',e:'ambos',t:10,en:2,r:'Avanzar hacia el líder solo cuando está de espaldas. Si te ve moverte, volvés a empezar.',p:['El líder se pone de espaldas en la meta y todos en una línea a 30 m.','Dice "luz verde" y todos avanzan. Dice "luz roja" y se da vuelta.','El que se mueve cuando lo mira vuelve a la salida.','El primero que toca al líder gana.'],pt:'10 por ronda al equipo del ganador.',s:'',b:'',m:[]},
+{id:'y4',c:'libre',n:'La cola del dragón',e:'ambos',t:15,en:3,r:'Cada equipo forma un dragón tomándose de la cintura. La cabeza intenta robar la cola del otro dragón.',p:['Cada equipo arma una fila tomada de la cintura.','El último lleva un pañuelo colgado: es la cola.','La cabeza intenta agarrar la cola del dragón rival sin que su fila se corte.','Si la fila se suelta, el turno es del rival.'],pt:'20 por cola robada.',s:'Sin tirones fuertes. Si alguien se cae, se frena todo.',b:'',m:[['tel',2]]},
+{id:'y5',c:'libre',n:'Mancha cadena',e:'ambos',t:15,en:3,r:'El que es atrapado se da la mano con el que lo atrapó y la cadena crece hasta atrapar a todos.',p:['Empieza un solo perseguidor.','Al que toca, se le une de la mano y siguen juntos.','Cuando la cadena llega a 4, se divide en dos de a 2.','El último sin atrapar gana.'],pt:'20 al equipo del último libre.',s:'La cadena no puede rodear ni encerrar a nadie contra un árbol.',b:'',m:[['cob',4]]},
+{id:'y6',c:'libre',n:'Gato y ratón',e:'ambos',t:15,en:2,r:'Todos en parejas tomadas del brazo. El ratón se salva enganchándose a una pareja, y el del otro lado pasa a ser el ratón.',p:['Armá parejas tomadas del brazo, desparramadas.','Un gato persigue a un ratón.','El ratón se salva enganchándose a una pareja: el del otro extremo se suelta y pasa a ser ratón.','Si el gato toca al ratón, cambian los roles.'],pt:'Sin puntos: perfecto para calentar.',s:'',b:'',m:[]},
+{id:'y7',c:'salon',o:'us',n:'El piso es lava',e:'ambos',t:15,en:2,r:'El equipo cruza el salón pisando solo "islas" de papel. El piso es lava y las islas se van quitando.',p:['Desparramá papelógrafos por el salón como islas.','Cada equipo tiene que llevar a todos de una punta a la otra sin tocar el piso.','Cada 30 segundos, el líder saca una isla.','Si alguien pisa la lava, vuelve a empezar.'],pt:'40 al equipo que cruza primero completo.',s:'Sin saltos largos ni sillas.',b:'',m:[['pap',10]]},
+{id:'y8',c:'salon',n:'Cuatro esquinas',e:'ambos',t:10,en:2,r:'Todos eligen una esquina en silencio. El líder, con los ojos cerrados, dice un número y los de esa esquina salen.',p:['Numerá las 4 esquinas del salón.','El líder cuenta hasta 10 con los ojos cerrados mientras todos van a una esquina.','Dice un número y los de esa esquina salen.','Sigue hasta que queda uno.'],pt:'10 al equipo del ganador.',s:'',b:'',m:[['imp',1]]},
+{id:'y9',c:'sobremesa',n:'Papa caliente',e:'ambos',t:10,en:1,r:'Un objeto pasa de mano en mano mientras suena la música. Cuando se corta, el que lo tiene responde una pregunta.',p:['Todos en ronda o alrededor de la mesa.','Una pelota pasa rápido de mano en mano con música.','Cuando se corta, el que la tiene responde una pregunta bíblica o hace un reto.','Si falla, suma un punto el otro equipo.'],pt:'5 por pregunta bien respondida.',s:'',b:'',m:[['pla',1],['par',1]]},
+{id:'y10',c:'sobremesa',n:'¿Qué preferís?',e:'ambos',t:10,en:1,r:'El líder da dos opciones y cada uno elige un lado y defiende su elección.',p:['El líder lee: "¿Qué preferís: no usar celular un mes o no comer dulces un año?".','Todos levantan la mano por una opción.','Uno de cada lado defiende su elección en 20 segundos.','Siguiente pregunta.'],pt:'Sin puntos: para conocerse.',s:'',b:'Podés usar preguntas bíblicas: "¿Qué preferís: caminar con Pedro sobre el agua o ver el mar abrirse con Moisés?".',m:[['imp',1]]},
+{id:'y11',c:'salon',n:'Cambian de lugar los que…',e:'ambos',t:10,en:2,r:'Un rompehielos: el del medio dice algo y todos los que lo cumplen tienen que cambiar de silla.',p:['Sillas en ronda, una menos que jugadores.','El del medio dice: "Cambian de lugar los que tienen hermanos".','Todos los que lo cumplen se cambian de silla, y él intenta sentarse.','El que queda parado dice la siguiente frase.'],pt:'Sin puntos: ideal para la primera noche.',s:'',b:'',m:[['sll',40]]},
+{id:'y12',c:'sobremesa',n:'Señas',e:'ambos',t:15,en:1,r:'Cada uno tiene una seña secreta. El que la tiene la pasa a otro con disimulo, y el del medio intenta descubrir quién la tiene.',p:['Todos en ronda; cada uno inventa una seña.','Uno sale y vuelve al medio.','El que tiene "la seña" hace la suya y después la de otro, que la recibe y la pasa.','Si el del medio la ve, cambian de lugar.'],pt:'5 cada vez que la descubren.',s:'',b:'',m:[]},
+{id:'y13',c:'sobremesa',o:'us',n:'Cucharas',e:'ambos',t:15,en:1,r:'Un juego de cartas: cuando alguien junta 4 iguales, agarra una cuchara del centro y todos corren a agarrar la suya. Una cuchara menos que jugadores.',p:['Hay una cuchara menos que jugadores en el centro de la mesa.','Se reparten 4 cartas y se van pasando de a una buscando 4 iguales.','El que las junta agarra una cuchara, y todos corren a agarrar otra.','El que queda sin cuchara suma una letra.'],pt:'5 por ronda al equipo que no pierde.',s:'Cucharas de plástico, nada de manotazos fuertes.',b:'',m:[['car2',1],['cuc',1]]},
+{id:'y14',c:'pileta',o:'us',n:'Remolino gigante',e:'ambos',t:10,en:2,r:'Todos caminan en círculo en la pileta hasta formar una corriente. Al grito de "¡al revés!", intentan caminar contra la corriente.',p:['Todos en ronda, en la parte donde se hace pie.','Caminan en la misma dirección cada vez más rápido.','Se forma un remolino y se dejan llevar flotando.','Al grito de "¡al revés!", intentan ir en contra.'],pt:'Sin puntos: para refrescar y reírse.',s:'Solo donde todos hacen pie.',b:'Marcos 4:39: Jesús calma la tormenta.',m:[]},
+{id:'y15',c:'pileta',o:'us',n:'Botellas invisibles',e:'ambos',t:15,en:2,r:'Botellas llenas de agua casi invisibles en el fondo de la pileta: cada equipo tiene que encontrar las suyas.',p:['Llená botellas transparentes con agua y marcá las tapas con el color de cada equipo.','Tiralas al fondo de la parte media.','Al silbato, los equipos buscan las de su color.','Gana el que junta más en 3 minutos.'],pt:'10 por botella.',s:'Solo nadadores seguros. Guardavidas mirando.',b:'',m:[['bot',12],['pin',1]]},
+{id:'y16',c:'pileta',n:'Papa caliente con sandía',e:'ambos',t:10,en:2,r:'Una sandía engrasada pasa de mano en mano en ronda dentro del agua. El que la deja caer cuando para la música, sale.',p:['Todos en ronda, en la parte donde se hace pie.','Una sandía untada con vaselina pasa de mano en mano.','Cuando para la música, el que la tiene, o al que se le resbala, sale.','Sigue hasta que quedan 2.'],pt:'20 al equipo del ganador.',s:'Solo donde todos hacen pie.',b:'',m:[['san',1],['vsl',1],['par',1]]},
+{id:'y17',c:'salon',n:'Que no toque el piso',e:'ambos',t:10,en:2,r:'El equipo tiene que mantener globos en el aire el mayor tiempo posible. Se suman globos cada 30 segundos.',p:['Cada equipo arranca con un globo.','Tienen que mantenerlo en el aire sin agarrarlo.','Cada 30 segundos el líder les tira otro globo.','Cuando uno toca el piso, se termina y se toma el tiempo.'],pt:'20 al tiempo más largo.',s:'Despejá el salón de sillas.',b:'',m:[['glo',1]]}
+];
+// Juegos de la lista original que también son clásicos en campamentos de EE.UU.
+['l1','l3','l8','s2','n2','n5','p5'].forEach(id=>G.find(g=>g.id===id).o='us');
+
+const CAT={libre:'Área libre',salon:'Salón',sobremesa:'Sobremesa',noche:'Nocturnos',pileta:'Pileta'};
+const TIP={
+all:'<b>Calor de enero:</b> los juegos de área libre, antes de las 10 o después de las 17. Agua fresca y sombra en cada juego.',
+libre:'<b>Calor de enero:</b> jugá antes de las 10 o después de las 17. Tené agua y protector solar a mano, y hacé pausas cada 15 minutos.',
+salon:'<b>Plan B para la lluvia:</b> estos juegos sirven si el clima no ayuda. Despejá el salón de sillas antes de empezar.',
+sobremesa:'<b>Después de comer:</b> nada de correr. Se juegan sentados en la mesa o en ronda, en 10 a 20 minutos.',
+noche:'<b>Reglas nocturnas:</b><ul><li>Zona marcada y revisada de día.</li><li>Contá a los chicos al empezar y al terminar.</li><li>Ningún grupo sin un líder adulto.</li></ul>',
+pileta:'<b>Reglas de pileta:</b><ul><li>Siempre un guardavidas o adulto que sepa nadar y que no juegue.</li><li>Preguntá antes quién no sabe nadar.</li><li>Juegos de contacto solo donde hacen pie.</li><li>Fuera del agua se camina.</li></ul>'};
+const US='<b>Cómo lo hacen en EE.UU.:</b> muchos campamentos cristianos dividen todo el campamento en dos colores durante toda la semana (la "Color War"). Cada juego, la limpieza de las cabañas y hasta el aliento en las comidas suman puntos para el color. El último día se anuncia el campeón. Les sirve tal cual con sus 2 equipos.';
+const ING='<b>Juegos ingeniosos:</b> llevan más preparación pero son los que más se recuerdan. Probalos antes con los líderes, sobre todo el escape room y la telaraña.';
+const GUIA=`<div class="guide" id="guia-escape">
+<h4>La historia (se lee al entrar)</h4>
+<p class="quote">"Es medianoche en Filipos. Pablo y Silas fueron azotados y encerrados en el calabozo, con los pies en el cepo. El carcelero escondió las llaves en tres cofres y se durmió. Ustedes son la iglesia de Filipos: tienen 30 minutos para liberarlos antes de que amanezca."</p>
+
+<h4>Cómo se organiza</h4>
+<ul>
+<li><b>Escuadra 1, la Palabra:</b> resuelve el acertijo bíblico y abre el candado de 4 dígitos.</li>
+<li><b>Escuadra 2, el mensaje secreto:</b> descifra el código y abre un candado de 3 dígitos.</li>
+<li><b>Escuadra 3, las cadenas:</b> resuelve el acertijo de observación y abre el otro candado de 3 dígitos.</li>
+<li>Cada caja tiene un tercio de la carta del carcelero. Cuando las tres escuadras la arman, la carta dice la prueba final, y esa la hace todo el equipo junto.</li>
+</ul>
+
+<h4>Acertijo 1: la Palabra → candado de 4 dígitos</h4>
+<p><b>Tarjeta para la escuadra:</b> "La clave es el capítulo y el versículo exacto donde se abren las puertas de la cárcel. Escríbanlos juntos, sin los dos puntos." Junto a la tarjeta dejá Biblias y la cita "Hechos 16".</p>
+<p><b>Respuesta:</b> Hechos 16:26 → <b>1626</b>.</p>
+
+<h4>Acertijo 2: el mensaje secreto → candado de 3 dígitos</h4>
+<p><b>En la pared:</b> la "tabla del carcelero": A=1 B=2 C=3 D=4 E=5 F=6 G=7 H=8 I=9 J=10 K=11 L=12 M=13 N=14 Ñ=15 O=16 P=17 Q=18 R=19 S=20 T=21 U=22 V=23 W=24 X=25 Y=26 Z=27.</p>
+<p><b>Mensaje cifrado:</b> 4-5-2-1-10-16 · 4-5 · 12-1 · 20-9-12-12-1 · 13-1-19-19-16-14</p>
+<p>Se lee "DEBAJO DE LA SILLA MARRON". Debajo de esa silla hay un sobre que dice: <b>II · VIII · V</b></p>
+<p><b>Respuesta:</b> números romanos → <b>285</b>. Usá una silla que se distinga, o cambiá la palabra por un color que tengan.</p>
+
+<h4>Acertijo 3: las cadenas → candado de 3 dígitos</h4>
+<p><b>En la sala:</b> una cadena de papel glasé colgada, con eslabones mezclados: 3 rojos, 7 azules y 5 verdes, entre otros de colores que no cuentan (amarillos y blancos).</p>
+<p><b>Tarjeta:</b> "Primero la sangre de sus heridas, después el cielo al que cantaban, al final la esperanza. Contá los eslabones."</p>
+<p><b>Respuesta:</b> rojo, azul, verde → <b>375</b>.</p>
+
+<h4>Prueba final: la carta del carcelero</h4>
+<p>Imprimí la carta y cortala en 3 partes, una por caja. Armada dice: <i>"A medianoche, Pablo y Silas oraban y cantaban himnos, y los presos los oían. Si quieren que se abran las puertas, hagan lo mismo."</i></p>
+<p>Todo el equipo tiene que cantar junto, bien fuerte, una alabanza completa. Al terminar, el game master hace el "terremoto": apaga las luces, suena un estruendo en el parlante, golpea el piso y abre la puerta. ¡Pablo y Silas libres!</p>
+
+<h4>Ambientación</h4>
+<ul>
+<li>Sala con poca luz: luces apagadas, 2 linternas y velas LED si tienen.</li>
+<li>Sábanas grises o marrones cubriendo ventanas y paredes, como un calabozo.</li>
+<li>Sonido de fondo en el parlante: gotas, cadenas o tormenta. Se busca "dungeon ambience" en YouTube.</li>
+<li>Cronómetro grande y visible: un celular o una compu con cuenta regresiva de 30 minutos.</li>
+<li>Dos líderes disfrazados de Pablo y Silas, sentados "en el cepo", que no hablan hasta el final.</li>
+</ul>
+
+<h4>Roles de los líderes</h4>
+<ul>
+<li><b>Game master (el carcelero):</b> lee la historia, maneja el tiempo y da hasta 3 pistas.</li>
+<li><b>Pablo y Silas:</b> actúan, y al final dicen el versículo 16:31.</li>
+<li><b>Encargado del reinicio:</b> deja la sala lista para el siguiente equipo.</li>
+</ul>
+
+<h4>Pistas preparadas (las da el carcelero)</h4>
+<ul>
+<li>Acertijo 1: "Busquen cuando la tierra tembló."</li>
+<li>Acertijo 2: "Cada número es una letra. La A es el 1."</li>
+<li>Acertijo 2, segunda parte: "Esos palitos y letras son números antiguos, de los romanos."</li>
+<li>Acertijo 3: "Sangre es rojo. ¿De qué color es el cielo?"</li>
+</ul>
+
+<h4>Reinicio entre equipos (10 minutos)</h4>
+<ul>
+<li>Volver a poner los pedazos de la carta en las cajas y cerrar los candados con sus claves: 1626, 285 y 375.</li>
+<li>Volver a pegar el sobre debajo de la silla y colgar la cadena.</li>
+<li>Juntar los papeles sueltos y poner el cronómetro de nuevo en 30:00.</li>
+<li>Al final del día, cambiá las claves de los candados para que nadie se las pase al otro campamento.</li>
+</ul>
+
+<h4>Preparación (el día anterior)</h4>
+<ul>
+<li>Configurá los candados con las claves. Si los compran con clave fija, cambiá los acertijos para que den esas claves.</li>
+<li>Imprimí las tarjetas, la tabla del carcelero, el mensaje cifrado, el sobre con números romanos y la carta.</li>
+<li>Armá la cadena de papel: 3 rojos, 7 azules, 5 verdes y unos 10 eslabones de otros colores.</li>
+<li>Pruébenlo con 3 líderes que no lo conozcan. Si tardan más de 25 minutos, sumá una pista visible.</li>
+</ul>
+
+<h4>Cierre (5 minutos)</h4>
+<p>Leé Hechos 16:27-34. El carcelero, que iba a quitarse la vida, termina preguntando: "¿Qué debo hacer para ser salvo?". Pablo y Silas pudieron escapar, pero se quedaron por él. Pregunta para el equipo: ¿quién está cerca de ustedes esperando que alguien se quede?</p>
+<div class="row"><button class="pri" data-copyguide>Copiar guía para los líderes</button></div>
+</div>`;
+const VID={has:()=>true};
+// ---------- Mini juegos de emergencia (sin materiales) ----------
+const EM=[
+{n:'Ninja',w:'cualquiera',t:5,p:['Todos en ronda, en pose ninja.','Por turnos, cada uno hace un solo movimiento rápido para tocar la mano de un vecino. El que es atacado puede esquivar con un solo movimiento.','Si te tocan la mano, esa mano queda afuera. Con las dos manos tocadas, salís.'],pt:'10 puntos al equipo del último ninja.'},
+{n:'Zip, zap, boing',w:'cualquiera',t:5,p:['En ronda. "Zip" pasa la energía al de al lado, "zap" la pasa a cualquiera señalándolo y "boing" la rebota.','Hay que responder rápido y sin equivocarse.','El que duda o se equivoca sale. Se acelera cada ronda.'],pt:'10 puntos al equipo de los últimos 3.'},
+{n:'Evolución',w:'cualquiera',t:7,p:['Todos empiezan como huevo, en cuclillas.','Se busca a otro huevo y juegan piedra, papel o tijera. El que gana sube: huevo, pollito, dinosaurio y humano.','El que pierde baja un nivel. Solo se juega contra alguien del mismo nivel.'],pt:'5 puntos por cada jugador del equipo que llegue a humano.'},
+{n:'El rey manda',w:'cualquiera',t:5,p:['El líder da órdenes: "El rey manda que salten".','Solo se obedece si la orden empieza con "El rey manda".','El que se equivoca sale. Acelerá las órdenes.'],pt:'10 puntos al equipo del ganador.'},
+{n:'Fila sin hablar',w:'cualquiera',t:7,p:['Cada equipo forma una fila sin hablar ni escribir.','Tienen que ordenarse por fecha de cumpleaños, de enero a diciembre, solo con gestos.','Cuando terminan, gritan "¡Listo!" y se revisa diciendo las fechas.'],pt:'20 al primero que termina bien.'},
+{n:'Nudo humano',w:'cualquiera',t:8,p:['Grupos de 8 en ronda, con los brazos al centro.','Cada uno agarra dos manos de dos personas distintas, que no sean las de al lado.','Sin soltarse, tienen que desenredarse hasta formar un círculo.'],pt:'20 al primer grupo que lo logra.'},
+{n:'Contar hasta 20',w:'cualquiera',t:5,p:['El equipo, con los ojos cerrados, cuenta de 1 a 20.','Cualquiera dice el siguiente número, pero si dos hablan a la vez, se vuelve a 1.','No vale ponerse de acuerdo en un orden.'],pt:'20 al equipo que llega más lejos en 3 minutos.'},
+{n:'Teléfono descompuesto',w:'cualquiera',t:5,p:['Cada equipo en fila.','El líder le dice al primero una frase o un versículo al oído.','Se pasa en secreto hasta el último, que la dice en voz alta.'],pt:'10 al equipo que llega más fiel.'},
+{n:'20 preguntas bíblicas',w:'cualquiera',t:8,p:['El líder piensa un personaje bíblico.','Los equipos se turnan para hacer preguntas de sí o no.','Arriesgar mal cuesta 2 preguntas. Hay 20 en total.'],pt:'15 al equipo que adivina.'},
+{n:'Tempestad',w:'adentro',t:8,p:['Todos sentados en ronda, con una silla menos que jugadores. El del medio cuenta una historia de un barco.','Cuando dice "ola a la derecha", todos se corren una silla a la derecha, y si dice "ola a la izquierda", a la izquierda.','Si dice "¡tempestad!", todos cambian de lugar. El que queda sin silla cuenta la historia.'],pt:'Sin puntos: perfecta para cortar la espera.'},
+{n:'Duelo de miradas',w:'cualquiera',t:5,p:['Un jugador por equipo, frente a frente.','Se miran a los ojos sin reírse ni parpadear.','El público puede hacer ruido, pero no tocar.'],pt:'5 puntos por duelo ganado.'},
+{n:'Siete arriba',w:'adentro',t:8,p:['Siete jugadores al frente. El resto, con la cabeza baja y el pulgar arriba.','Los siete caminan y bajan en silencio un pulgar cada uno. Vuelven al frente.','"¡Siete arriba!": los tocados se paran y adivinan quién los tocó. Si aciertan, cambian de lugar.'],pt:'5 por acierto.'},
+{n:'Mímica relámpago',w:'cualquiera',t:6,p:['El líder susurra una palabra a un jugador de cada equipo a la vez.','Los dos actúan al mismo tiempo frente a su equipo.','El primer equipo que grita la respuesta suma.'],pt:'10 por acierto.'},
+{n:'Palabras encadenadas',w:'cualquiera',t:5,p:['En ronda, alternando equipos.','Cada uno dice una palabra que empiece con la última sílaba de la anterior: casa, sapo, poco…','Si tardás más de 5 segundos o repetís, quedás afuera.'],pt:'10 al equipo del último en pie.'},
+{n:'Batalla de coros',w:'cualquiera',t:5,p:['El líder dice una palabra: luz, fuego, amor.','Cada equipo tiene 30 segundos para cantar el coro de una alabanza con esa palabra.','Gana el que canta más fuerte y afinado, según el aplausómetro.'],pt:'10 por ronda.'},
+{n:'Agua, tierra, aire',w:'afuera',t:5,p:['Todos parados detrás de una línea.','"Agua": saltan adelante. "Tierra": saltan atrás. "Aire": saltan en el lugar.','El que se equivoca o duda sale. Mezclá rápido.'],pt:'10 al equipo del ganador.'},
+{n:'Estatuas',w:'cualquiera',t:5,p:['Suena música y todos bailan.','Cuando para, todos quedan congelados.','El que se mueve sale. Los que salen pueden intentar hacer reír a las estatuas, sin tocarlas.'],pt:'10 al equipo del ganador.'},
+{n:'Pasa el aplauso',w:'cualquiera',t:4,p:['Cada equipo en ronda.','El aplauso pasa de uno en uno, lo más rápido posible, y da 3 vueltas.','El líder toma el tiempo.'],pt:'10 al tiempo más rápido.'},
+{n:'Guerra de pulgares',w:'cualquiera',t:6,p:['Parejas de equipos rivales, con las manos enganchadas.','"Uno, dos, tres, cuatro, la guerra de pulgares empieza": hay que atrapar el pulgar del otro 3 segundos.','Los ganadores pasan a la siguiente ronda hasta que queda el campeón.'],pt:'20 al equipo del campeón.'},
+{n:'¿Qué cambió?',w:'cualquiera',t:6,p:['Un voluntario se para al frente y todos lo miran 30 segundos.','Sale, cambia 3 cosas de su ropa o su peinado, y vuelve.','El primer equipo que nombra los 3 cambios gana.'],pt:'10 por ronda.'},
+{n:'Ahorcado bíblico',w:'adentro',t:8,p:['El líder dibuja las rayitas de un libro o personaje bíblico.','Los equipos se turnan diciendo letras.','Pueden arriesgar la palabra en su turno. Si fallan, pierden el turno.'],pt:'10 por palabra.'},
+{n:'Ronda de "yo nunca" cristiano',w:'cualquiera',t:6,p:['Todos parados en ronda.','El líder dice: "Yo nunca me dormí en el culto". El que sí lo hizo da un paso al centro.','Se ríen, vuelven y sigue otra frase. Sirve para conocerse.'],pt:'Sin puntos: para romper el hielo.'}
+];
+const WH=[['cualquiera','Donde sea'],['adentro','Adentro'],['afuera','Afuera']];
+// ---------- Popularidad: en cuántas de 22 guías publicadas aparece el juego (o una variante) ----------
+const SRC={A:['Seedbed: Top 20 youth group games','https://seedbed.com/?p=3674'],B:['Game Rules: 33 games for church youth group','https://gamerules.com/church-youth-group-games/'],
+C:['Game Rules: 30 summer camp games','https://gamerules.com/summer-camp-games/'],D:['REACHRIGHT: 45+ youth group games','https://reachrightstudios.com/blog/youth-group-games/'],
+E:['ChurchTrac: group games for youth ministry','https://www.churchtrac.com/blog/group-games-for-youth-ministry'],F:['Castle Sports: 25 outside games for youth','https://castlesports.com/blogs/news/outside-games-for-youth'],
+G:['WeAreTeachers: 31 summer camp games','https://www.weareteachers.com/summer-camp-games'],H:['Bingo Card Creator: 50 youth group games','https://bingocardcreator.com/blog/youth-group-games'],
+I:['Group Games 101: 28 indoor youth group games','https://groupgames101.com/indoor-youth-group-games'],J:['SignUpGenius: 20 swimming pool games','https://www.signupgenius.com/home/fun-swimming-pool-games.cfm'],
+K:['Great Wolf: 15 best swimming pool games','https://www.greatwolf.com/blog/best-swimming-pool-games/'],L:['Subsplash: 15 church camp games','https://www.subsplash.com/blog/church-camp-games'],
+M:['Teach Beside Me: ultimate list of group games','https://teachbesideme.com/ultimate-list-of-group-games-for-kids-teens-families/'],N:['AhaSlides: youth group games','https://ahaslides.com/blog/youth-group-games/'],
+O:['ChurchLeaders: 7 youth camp games','https://churchleaders.com/youth/394945-youth-camp-games-for-christian-kids.html'],P:['ChurchTrac: 25 youth group icebreaker games','https://www.churchtrac.com/blog/youth-group-icebreaker-games'],
+Q:['Guía Infantil: juegos populares de distintos países','https://www.guiainfantil.com/articulos/ocio/juegos/juegos-mas-populares-para-ninos/'],R:['Comunidad de Madrid: juegos tradicionales','https://gestiona3.madrid.org/bvirtual/BVCM051518.pdf'],
+S:['Educación 3.0: juegos clásicos','https://www.educaciontrespuntocero.com/?p=192503'],T:['Concepto: juegos tradicionales','https://concepto.de/juegos-tradicionales/'],
+U:['Prensa Mercosur: juegos populares','https://prensamercosur.org/2025/10/03/juegos-populares-para-ninos/'],V:['Wikipedia: List of water games','https://en.wikipedia.org/wiki/List_of_water_games']};
+const NSRC=Object.keys(SRC).length;
+const POP={l1:'ABCEFGHMNOP',l2:'BHM',l3:'BCFGP',l4:'EFGHS',l5:'I',l6:'ABCHOPQSU',l7:'BCFGHIM',l8:'CP',s1:'AHIMP',s2:'DGNO',s3:'BEHMP',s5:'I',s6:'EHN',s8:'HM',
+m3:'A',m4:'CDEGHIMP',m5:'CM',m6:'GM',m7:'E',n2:'FO',n5:'ACDEIMNP',n6:'GM',p1:'G',p3:'JK',p4:'K',p5:'J',p6:'J',u1:'FG',u2:'AI',u3:'ACG',u4:'GK',u5:'AIM',u6:'A',
+u7:'BN',u8:'AD',u9:'ADEI',u10:'A',u11:'A',u12:'A',u13:'AI',u15:'JK',i7:'HIL',i9:'G',i12:'M',i13:'CFN',i14:'HM',i15:'B',x1:'C',x2:'FG',x3:'P',x4:'BCP',x5:'MQRSU',
+x7:'AGH',x8:'M',x11:'AHL',x19:'F',x20:'F',x21:'AEFG',x22:'FU',x25:'CJKMV',x26:'JKV',x30:'M',
+y1:'BCHT',y2:'ABCMO',y3:'BMU',y4:'DF',y5:'DM',y6:'DE',y7:'FG',y8:'DGM',y9:'BCIM',y10:'BDGHM',y11:'DE',y12:'DI',y13:'P',y14:'JK',y15:'JK',y16:'J',y17:'M'};
+const popN=id=>(POP[id]||'').length;
+const popL=n=>n>=5?'Clásico mundial':n>=3?'Muy usado':n>=1?'Conocido':'Adaptado o nuevo';
+// ---------- Calificaciones (estrellas) ----------
+let RT={},MY={},RMODE='local',DB=null,UID=null,wq=null;
+try{MY=JSON.parse(localStorage.getItem('campvotos'))||{}}catch(e){}
+const avg=id=>{const r=RT[id];return r&&r.n?r.s/r.n:0};
+function starsRow(id){const m=MY[id]||0,r=RT[id];return `<div class="rate"><span class="note">Tu voto:</span><span class="stars">${[1,2,3,4,5].map(n=>`<button data-vote="${id}" data-n="${n}" aria-label="${n} estrella${n>1?'s':''}" aria-pressed="${n<=m}">★</button>`).join('')}</span><span class="rt" data-rt="${id}">${rtText(id)}</span></div>`}
+function rtText(id){const r=RT[id];return r&&r.n?`Promedio ${avg(id).toFixed(1).replace('.',',')} · ${r.n} voto${r.n>1?'s':''}`:'Sin votos todavía'}
+function rtChip(id){const r=RT[id];return r&&r.n?`<span class="rchip" data-rc="${id}">★ ${avg(id).toFixed(1).replace('.',',')}</span>`:`<span class="rchip" data-rc="${id}" hidden></span>`}
+function paintRatings(){document.querySelectorAll('[data-rt]').forEach(e=>e.textContent=rtText(e.dataset.rt));document.querySelectorAll('[data-rc]').forEach(e=>{const r=RT[e.dataset.rc];e.hidden=!(r&&r.n);if(r&&r.n)e.textContent='★ '+avg(e.dataset.rc).toFixed(1).replace('.',',')});document.querySelectorAll('[data-vote]').forEach(b=>b.setAttribute('aria-pressed',(+b.dataset.n)<=(MY[b.dataset.vote]||0)))}
+function localRT(){RT={};for(const k in MY)RT[k]={s:MY[k],n:1}}
+async function initRatings(){
+  localRT();
+  try{
+    const db=await claude.use('db'),us=await claude.use('user');
+    if(!db||!us)return;
+    UID=await us.id();if(!UID)return;DB=db;RMODE='shared';
+    const t=setTimeout(()=>{},10000);
+    db.collection('votes').onSnapshot(snap=>{clearTimeout(t);const o={};snap.docs.forEach(d=>{const r=(d.data()||{}).r||{};for(const k in r){const v=+r[k];if(v>=1&&v<=5){(o[k]=o[k]||{s:0,n:0});o[k].s+=v;o[k].n++}}if(d.id===UID&&!(snap.metadata&&snap.metadata.fromCache))MY=Object.assign({},r)});RT=o;paintRatings();if(S&&S.sort==='rate'&&S.tab==='juegos')list()},()=>{});
+  }catch(e){}
+}
+function vote(id,n){
+  if(MY[id]===n)delete MY[id];else MY[id]=n;
+  try{localStorage.setItem('campvotos',JSON.stringify(MY))}catch(e){}
+  if(RMODE==='shared'&&DB){const data={r:Object.assign({},MY),t:Date.now()};wq=(wq||Promise.resolve()).then(()=>DB.doc('votes/'+UID).set(data)).catch(()=>toast('No se pudo guardar el voto'))}
+  else localRT();
+  paintRatings();toast(MY[id]?`Votaste ${n} estrella${n>1?'s':''}`:'Voto quitado');
+}
+const CAMP={adol:{n:'Adolescentes',d:3},jov:{n:'Jóvenes',d:4}};
+const EN=['','Tranqui','Movido','A full'];
+const ED={adol:'Ideal para adolescentes',jov:'Ideal para jóvenes (18+)'};
+const byId=Object.fromEntries(G.map(g=>[g.id,g]));
+const fmt=n=>'Gs '+String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cost=g=>g.m.reduce((s,[k,q])=>s+M[k][1]*q,0);
+const $=s=>document.querySelector(s);
+const open=new Set();
+let S;
+const SLOT=[['manana','Mañana'],['tarde','Tarde'],['sobremesa','Sobremesa'],['noche','Noche'],['reserva','Reserva por lluvia']];
+const SL=Object.fromEntries(SLOT);
+const DSLOT={libre:'manana',pileta:'tarde',salon:'tarde',sobremesa:'sobremesa',noche:'noche'};
+const AUTO=[['manana','libre'],['tarde','pileta'],['sobremesa','sobremesa'],['noche','noche'],['reserva','salon']];
+const SCAT=[['juegos','Juegos'],['conducta','Conducta'],['limpieza','Limpieza'],['aliento','Aliento']];
+const team=()=>({a:'Equipo 1',b:'Equipo 2',sa:0,sb:0,h:[]});
+const def=()=>({camp:'adol',tab:'juegos',cat:'all',q:'',free:false,org:'all',scope:'camp',scat:'juegos',budget:{adol:0,jov:0},have:{},kit:{adol:{},jov:{}},plan:{adol:[],jov:[]},sc:{adol:team(),jov:team()}});
+
+// Lista de compras: los reutilizables se cuentan una vez (cantidad máxima), los consumibles se suman
+function shop(ids){
+  const o={};
+  ids.forEach(id=>byId[id].m.forEach(([k,q])=>{
+    const r=M[k][2];o[k]=o[k]==null?q:(r?Math.max(o[k],q):o[k]+q);
+  }));
+  return Object.entries(o).map(([k,q])=>({k,n:M[k][0],q,p:M[k][1],r:M[k][2],t:M[k][1]*q,h:!!S.have[k]}));
+}
+const total=ids=>shop(ids).reduce((s,x)=>s+(x.h?0:x.t),0);
+const planIds=c=>S.plan[c].map(x=>x.id);
+const inPlan=id=>S.plan[S.camp].find(x=>x.id===id);
+const opts=(list,sel)=>list.map(([v,t])=>`<option value="${v}"${String(sel)===String(v)?' selected':''}>${t}</option>`).join('');
+const days=()=>Array.from({length:CAMP[S.camp].d},(_,i)=>[i+1,'Día '+(i+1)]);
+const daySel=(sel,attr)=>`<select ${attr} aria-label="Día">${opts(days(),sel)}</select>`;
+const slotSel=(sel,attr)=>`<select ${attr} aria-label="Momento">${opts(SLOT,sel)}</select>`;
+const fitsCamp=(g,c)=>g.e==='ambos'||g.e===c;
+
+function card(g){
+  const c=cost(g),ip=inPlan(g.id);
+  const mats=g.m.length?`<ul class="mats">${g.m.map(([k,q])=>`<li><span>${q} × ${M[k][0]}${M[k][2]?' <small>· reutilizable</small>':''}</span><span>${M[k][1]?fmt(M[k][1]*q):'Gratis'}</span></li>`).join('')}</ul><div class="tot"><span>Total del juego</span><span>${c?fmt(c):'Sin costo'}</span></div>`:'<p>No necesita materiales.</p>';
+  return `<details class="g" data-id="${g.id}"${open.has(g.id)?' open':''}><summary><span class="nm">${g.n}</span><span class="meta"><span class="cat c-${g.c}">${CAT[g.c]}</span>${g.o==='us'?'<span class="us">EE.UU.</span>':g.o==='ing'?'<span class="us ing">Ingenioso</span>':''}${VID.has(g.id)?'<span class="us vd">▶ Video</span>':''}<span class="pchip p${(n=>n>=5?3:n>=3?2:n>=1?1:0)(popN(g.id))}">${popL(popN(g.id))}</span>${rtChip(g.id)}${g.t} min · ${EN[g.en]} · ${c?fmt(c):'Sin costo'}${ip?` <span class="ok">✓ Día ${ip.d} · ${SL[ip.s]}</span>`:''}</span></summary><div class="bd">
+${VID.has(g.id)?`<video class="vid" src="videos/${g.id}.mp4" poster="videos/${g.id}.jpg" controls playsinline preload="none" aria-label="Video explicativo de ${g.n}"></video>`:''}<p>${g.r}</p>${ED[g.e]?`<p class="ed">${ED[g.e]}</p>`:''}
+<h4>Cómo se juega</h4><ol>${g.p.map(x=>`<li>${x}</li>`).join('')}</ol>
+<h4>Puntaje sugerido</h4><p>${g.pt}</p>
+${g.x?GUIA:''}${g.s?`<p class="warn"><b>Seguridad:</b> ${g.s}</p>`:''}${g.b?`<p class="bib"><b>Toque bíblico:</b> ${g.b}</p>`:''}
+<h4>Popularidad y calificación</h4><p><b>${popL(popN(g.id))}.</b> ${popN(g.id)?`Aparece (o una variante) en ${popN(g.id)} de ${NSRC} guías revisadas.`:`No aparece en las ${NSRC} guías revisadas: es una adaptación o una idea nueva.`}</p>${popN(g.id)?`<details class="srcs"><summary>Ver fuentes</summary><ul>${[...POP[g.id]].map(k=>`<li><a href="${SRC[k][1]}" target="_blank" rel="noopener">${SRC[k][0]}</a></li>`).join('')}</ul></details>`:''}${starsRow(g.id)}
+<h4>Materiales</h4>${mats}
+<div class="add">${ip?`<span>En el plan de ${CAMP[S.camp].n}:</span>${daySel(ip.d,`data-move="${g.id}"`)}${slotSel(ip.s,`data-slot="${g.id}"`)}<button data-rm="${g.id}">Quitar</button>`:`${daySel(1,'data-day')}${slotSel(DSLOT[g.c],'data-newslot')}<button class="pri" data-add="${g.id}">Agregar a ${CAMP[S.camp].n}</button>`}</div></div></details>`;
+}
+
+function vJuegos(){
+  $('#cats').innerHTML=[['all','Todos'],...Object.entries(CAT)].map(([k,v])=>`<button data-cat="${k}" aria-pressed="${S.cat===k}">${v}</button>`).join('');
+  $('#tip').innerHTML=`<div class="tip">${TIP[S.cat]}</div>`+(S.sort==='pop'?`<div class="tip"><b>Cómo medimos la popularidad:</b> revisamos ${NSRC} guías publicadas de juegos para campamentos y grupos juveniles (en inglés y en español) y contamos en cuántas aparece cada juego o una variante. Mide cuánto se usa en el mundo, no cuánto gusta: para eso están las estrellas.</div>`:S.sort==='rate'?`<div class="tip"><b>Calificaciones:</b> ${RMODE==='shared'?'los votos de todos los que tienen acceso a esta página se suman en un promedio.':'en esta vista los votos se guardan solo en este dispositivo.'} Votá después de jugar cada juego.</div>`:'')+(S.org==='us'?`<div class="tip">${US}</div>`:S.org==='ing'?`<div class="tip">${ING}</div>`:'');
+  list();
+}
+function list(){
+  const q=S.q.trim().toLowerCase();
+  const gs=G.filter(g=>(S.cat==='all'||g.c===S.cat)&&(!S.free||!cost(g))&&(S.org==='all'||(S.org==='clas'?!g.o:g.o===S.org))&&(!q||(g.n+' '+g.r+' '+g.m.map(([k])=>M[k][0]).join(' ')).toLowerCase().includes(q)));
+  if(S.sort==='pop')gs.sort((a,b)=>popN(b.id)-popN(a.id));
+  if(S.sort==='rate')gs.sort((a,b)=>avg(b.id)-avg(a.id)||((RT[b.id]||{}).n||0)-((RT[a.id]||{}).n||0)||popN(b.id)-popN(a.id));
+  $('#cnt').textContent=gs.length===1?'1 juego':gs.length+' juegos';
+  $('#list').innerHTML=gs.length?gs.map(card).join(''):'<p class="empty">No hay juegos con esos filtros.</p>';
+}
+
+// ---------- Plan automático ----------
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function autoPlan(c){
+  const N=CAMP[c].d,B=S.budget[c]||Infinity,ids=[],out=[];autoPlan.miss=0;
+  const slots=N*AUTO.length;let done=0;
+  for(let d=1;d<=N;d++)for(const [s,cat] of AUTO){
+    const cur=total(ids),left=slots-done++;
+    let pool=G.filter(g=>g.c===cat&&fitsCamp(g,c)&&!ids.includes(g.id)).map(g=>({g,mc:total([...ids,g.id])-cur}));
+    if(d===N&&s==='manana'){const sv=pool.find(x=>x.g.id==='i1');if(sv&&cur+sv.mc<=B)pool=[sv]}
+    const allow=(B-cur)/left;
+    const ok=pool.filter(x=>cur+x.mc<=B);
+    let pick;
+    if(B===Infinity)pick=shuffle(pool)[0];
+    else{const easy=ok.filter(x=>x.mc<=allow*1.5);pick=easy.length?shuffle(easy)[0]:ok.sort((a,b)=>a.mc-b.mc)[0];if(!pick&&pool.length)autoPlan.miss++}
+    if(pick){ids.push(pick.g.id);out.push({id:pick.g.id,d,s,r:''})}
+  }
+  return out;
+}
+
+function budgetBox(c){
+  const t=total(planIds(c)),B=S.budget[c],over=B&&t>B,pct=B?Math.min(100,t/B*100):0;
+  return `<div class="sum${over?' over':''}"><span>Costo estimado · ${CAMP[c].n}</span><strong>${fmt(t)}</strong>${B?`<div class="prog"><i style="width:${pct}%"></i></div><p>${over?`Te pasás por ${fmt(t-B)} del presupuesto de ${fmt(B)}.`:`Quedan ${fmt(B-t)} de ${fmt(B)}.`}</p>`:'<p>Cargá un presupuesto para controlar el gasto.</p>'}<p>Lo reutilizable se cuenta una vez y lo marcado como prestado no suma.</p></div>`;
+}
+
+function vPlan(){
+  const c=S.camp,items=S.plan[c],N=CAMP[c].d;
+  let h=`<div class="day"><h2>Plan automático</h2>
+<p class="note">Llena cada día con un juego de área libre a la mañana, pileta a la tarde, sobremesa, nocturno y uno de salón como reserva por lluvia, sin repetir y sin pasarse del presupuesto. Survivor queda para la mañana del último día.</p>
+<label class="bud">Presupuesto para ${CAMP[c].n} <span><span class="gs">Gs</span><input id="bud" inputmode="numeric" placeholder="Sin tope" value="${S.budget[c]?String(S.budget[c]).replace(/\B(?=(\d{3})+(?!\d))/g,'.'):''}"></span></label>
+<div class="row"><button class="pri" id="autob" data-auto>${items.length?'Rehacer plan automático':'Armar plan automático'}</button></div>
+${items.length?'<p class="note">Rehacerlo reemplaza el plan actual. Podés tocarlo varias veces hasta que te guste.</p>':''}</div>
+<div id="bsum">${budgetBox(c)}</div>`;
+  if(!items.length)h+=`<p class="empty">Todavía no hay juegos en el plan de ${CAMP[c].n}.<br>Usá el plan automático o agregá juegos desde la pestaña Juegos.</p>`;
+  else for(let d=1;d<=N;d++){
+    const its=items.filter(x=>x.d===d).sort((a,b)=>SLOT.findIndex(s=>s[0]===a.s)-SLOT.findIndex(s=>s[0]===b.s));
+    const has=new Set(its.map(x=>x.s));
+    h+=`<div class="day"><div class="dh"><h2>Día ${d}</h2><span class="note">${its.length} juego${its.length===1?'':'s'}</span></div>
+<div class="cov" aria-label="Momentos cubiertos">${SLOT.map(([k,v])=>`<span class="cat c-s${has.has(k)?'':' off'}">${v}</span>`).join('')}</div>
+${its.length?its.map(x=>{const g=byId[x.id];return `<div class="it"><div class="top"><div><b>${g.n}</b><div class="meta"><span class="cat c-${g.c}">${CAT[g.c]}</span>${g.t} min · ${cost(g)?fmt(cost(g)):'Sin costo'}</div></div><button data-rm="${g.id}" aria-label="Quitar ${g.n}">✕</button></div>
+<div class="ctl">${slotSel(x.s,`data-slot="${g.id}"`)}${daySel(d,`data-move="${g.id}"`)}<input data-resp="${g.id}" value="${esc(x.r||'')}" placeholder="Responsable" aria-label="Responsable de ${g.n}"></div></div>`}).join(''):'<p class="note">Sin juegos este día.</p>'}</div>`;
+  }
+  if(items.length)h+=`<div class="row"><button class="pri" data-copy="plan">Copiar cronograma para WhatsApp</button><button data-tab="compras">Compras y kits</button></div>`;
+  $('#v-plan').innerHTML=h;
+}
+
+function vCompras(){
+  const c=S.camp,ids=S.scope==='both'?[...planIds('adol'),...planIds('jov')]:planIds(c);
+  const L=shop(ids),buy=L.filter(x=>x.p).sort((a,b)=>b.t-a.t),free=L.filter(x=>!x.p);
+  const li=x=>`<li class="${x.h?'lent':''}"><label><input type="checkbox" data-have="${x.k}"${x.h?' checked':''}> <span>${x.q} × ${x.n}${x.r?' <small>· reutilizable</small>':''}${x.h?' <small>· prestado</small>':''}</span></label><span>${fmt(x.t)}</span></li>`;
+  let h=`<div class="chips" role="group" aria-label="Alcance"><button data-scope="camp" aria-pressed="${S.scope==='camp'}">Solo ${CAMP[c].n}</button><button data-scope="both" aria-pressed="${S.scope==='both'}">Ambos campamentos</button></div>`;
+  if(!ids.length){$('#v-compras').innerHTML=h+'<p class="empty">Agregá juegos al plan para armar la lista de compras.</p>';return}
+  const its=S.plan[c],kd=its.filter(x=>S.kit[c][x.id]).length;
+  h+=`<div class="day"><h2>Comprar</h2><p class="note">Marcá lo que consigan prestado (familias de la iglesia, el lugar del campamento): deja de sumar al total.</p>${buy.length?`<ul class="mats">${buy.map(li).join('')}</ul>`:'<p class="note">Nada para comprar.</p>'}</div>
+${free.length?`<div class="day"><h2>Conseguir sin costo</h2><ul class="mats">${free.map(x=>`<li><span>${x.q} × ${x.n}</span><span></span></li>`).join('')}</ul></div>`:''}
+<div class="sum"><span>Total a comprar${S.scope==='both'?' · ambos campamentos':' · '+CAMP[c].n}</span><strong>${fmt(total(ids))}</strong><p>${S.scope==='both'?'Si los dos campamentos son en enero, compren todo junto: lo reutilizable se compra una sola vez.':'Precios estimados en Asunción. Verificalos antes de comprar.'}</p></div>
+<div class="row"><button class="pri" data-copy="shop">Copiar lista de compras</button></div>
+<div class="day kits"><div class="dh"><h2>Kits por juego</h2><span class="note">${kd} de ${its.length} listos</span></div>
+<p class="note">Una bolsa o caja por juego, con sus materiales y la ficha impresa. ${CAMP[c].n}.</p>
+${its.map(x=>{const g=byId[x.id];return `<label class="kit"><input type="checkbox" data-kit="${g.id}"${S.kit[c][g.id]?' checked':''}><span><b>${g.n}</b> · Día ${x.d}, ${SL[x.s]}${x.r?' · '+esc(x.r):''}<small>${g.m.length?g.m.map(([k,q])=>q+' × '+M[k][0]).join(', '):'Sin materiales'}</small></span></label>`}).join('')}
+<div class="row"><button data-copy="kits">Copiar kits con responsables</button></div></div>`;
+  $('#v-compras').innerHTML=h;
+}
+
+function vMarcador(){
+  const t=S.sc[S.camp];
+  const br=k=>{const o={};t.h.forEach(([tk,v,cat])=>{if(tk===k){const c=SL2[cat]?cat:'juegos';o[c]=(o[c]||0)+v}});return SCAT.map(([c,n])=>`${n} ${o[c]||0}`).join(' · ')};
+  const side=k=>`<div class="team"><input id="tn-${k}" value="${esc(t[k])}" aria-label="Nombre del equipo" data-tn="${k}"><div class="pts" id="pt-${k}">${t['s'+k]}</div><p class="brk">${br(k)}</p><div class="row">${[5,10,20,-5].map(v=>`<button data-pts="${k}" data-v="${v}">${v>0?'+':'−'}${Math.abs(v)}</button>`).join('')}</div></div>`;
+  const last=t.h.slice(-5).reverse().map(([k,v,cat])=>`${esc(t[k])} ${v>0?'+':'−'}${Math.abs(v)} · ${SL2[cat]||'Juegos'}`).join('<br>');
+  $('#v-marcador').innerHTML=`<p class="note">Marcador de ${CAMP[S.camp].n}, al estilo Color War: suman los juegos, la conducta, la limpieza de las cabañas y el aliento. Elegí la categoría y después tocá los puntos.</p>
+<div class="chips" role="group" aria-label="Categoría de puntos">${SCAT.map(([k,v])=>`<button data-scat="${k}" aria-pressed="${S.scat===k}">${v}</button>`).join('')}</div>
+<div class="teams" style="margin-top:12px">${side('a')}${side('b')}</div>
+<div class="hist">${last?'<b>Últimos movimientos</b><br>'+last:'Sin puntos todavía.'}</div>
+<div class="row"><button data-undo ${t.h.length?'':'disabled'}>Deshacer último</button><button id="rst" data-reset>Reiniciar marcador</button></div>`;
+}
+const SL2=Object.fromEntries(SCAT);
+
+function sosRender(){
+  const w=S.sw||'todos',list=EM.map((g,i)=>({...g,i})).filter(g=>w==='todos'||g.w===w||g.w==='cualquiera');
+  if(S.si==null||!list.some(g=>g.i===S.si))S.si=list[Math.floor(Math.random()*list.length)].i;
+  const g=EM[S.si];
+  $('#sosb').innerHTML=`<div class="dh"><h2>Juego de emergencia</h2><button data-sosx aria-label="Cerrar">✕ Cerrar</button></div>
+<p class="note">Sin materiales, de 5 a 10 minutos. Para la lluvia, la espera de la comida o un hueco en el cronograma.</p>
+<div class="chips" role="group" aria-label="Dónde">${[['todos','Todos'],['adentro','Adentro'],['afuera','Afuera']].map(([k,v])=>`<button data-sw="${k}" aria-pressed="${w===k}">${v}</button>`).join('')}</div>
+<div class="em"><span class="meta">${g.t} min · ${g.w==='cualquiera'?'Adentro o afuera':g.w==='adentro'?'Adentro':'Afuera'}</span><h3>${g.n}</h3><ol>${g.p.map(x=>`<li>${x}</li>`).join('')}</ol><p class="pt">${g.pt}</p>
+<div class="row"><button class="pri" data-sosn>Dame otro</button><button data-sosm>Cargar puntos</button></div></div>
+<details style="margin-top:14px"><summary class="note" style="cursor:pointer;font-weight:800">Ver los ${list.length} mini juegos</summary><div class="emlist">${list.map(x=>`<button data-sosi="${x.i}"${x.i===S.si?' aria-current="true"':''}>${x.n}<small>${x.t} min</small></button>`).join('')}</div></details>`;
+}
+function sosOpen(o){$('#sos').hidden=!o;document.body.style.overflow=o?'hidden':'';if(o){sosRender();$('#sos').scrollTop=0}}
+function bar(){
+  const n=S.plan[S.camp].length,t=total(planIds(S.camp)),B=S.budget[S.camp];
+  $('#pn').textContent=n?'('+n+')':'';
+  $('#bar').hidden=S.tab!=='juegos';
+  $('#bart').innerHTML=n?`<b class="${B&&t>B?'bad':''}">${n} juego${n===1?'':'s'} · ${fmt(t)}${B?' de '+fmt(B):''}</b>Plan de ${CAMP[S.camp].n}`:`<b>Plan vacío</b>${CAMP[S.camp].n}`;
+}
+
+function render(){
+  document.querySelectorAll('[data-camp]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.camp===S.camp));
+  document.querySelectorAll('nav [data-tab]').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===S.tab));
+  ['juegos','plan','compras','marcador'].forEach(v=>$('#v-'+v).hidden=v!==S.tab);
+  ({juegos:vJuegos,plan:vPlan,compras:vCompras,marcador:vMarcador})[S.tab]();
+  bar();save();
+}
+function save(){try{localStorage.setItem('campjuegos1',JSON.stringify(S))}catch(e){}}
+let tt;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1600)}
+async function copy(txt){try{await navigator.clipboard.writeText(txt);toast('Copiado')}catch(e){toast('No se pudo copiar')}}
+
+function planText(){
+  const c=S.camp;let s=`*Cronograma de juegos · Campamento de ${CAMP[c].n}*\n`;
+  for(let d=1;d<=CAMP[c].d;d++){
+    const its=S.plan[c].filter(x=>x.d===d);if(!its.length)continue;s+=`\n*Día ${d}*\n`;
+    SLOT.forEach(([k,v])=>its.filter(x=>x.s===k).forEach(x=>{const g=byId[x.id];s+=`• ${v}: ${g.n} (${g.t} min)${x.r?' · '+x.r:''}\n`}));
+  }
+  return s+`\nCosto estimado: ${fmt(total(planIds(c)))}`;
+}
+function shopText(){
+  const ids=S.scope==='both'?[...planIds('adol'),...planIds('jov')]:planIds(S.camp),L=shop(ids),b=L.filter(x=>x.p&&!x.h),l=L.filter(x=>x.p&&x.h),f=L.filter(x=>!x.p);
+  return `*Lista de compras · ${S.scope==='both'?'ambos campamentos':CAMP[S.camp].n}*\n`+b.map(x=>`• ${x.q} × ${x.n}: ${fmt(x.t)}`).join('\n')+(l.length?'\n\n*Prestado*\n'+l.map(x=>`• ${x.q} × ${x.n}`).join('\n'):'')+(f.length?'\n\n*Conseguir sin costo*\n'+f.map(x=>`• ${x.q} × ${x.n}`).join('\n'):'')+`\n\nTotal a comprar: ${fmt(total(ids))}`;
+}
+function kitText(){
+  const c=S.camp;return `*Kits de juegos · ${CAMP[c].n}*\n`+S.plan[c].map(x=>{const g=byId[x.id];return `\n*${g.n}* (Día ${x.d}, ${SL[x.s]})\nResponsable: ${x.r||'sin asignar'}\n`+(g.m.length?g.m.map(([k,q])=>`• ${q} × ${M[k][0]}`).join('\n'):'• Sin materiales')}).join('\n');
+}
+
+function setScore(k,v){const t=S.sc[S.camp];t['s'+k]+=v;t.h.push([k,v,S.scat]);if(t.h.length>2000)t.h.shift();render()}
+const findP=id=>S.plan[S.camp].find(y=>y.id===id);
+
+function bind(){
+  let armed=false,armedAuto=false;
+  document.addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+    if(d.vote){vote(d.vote,+d.n);return}
+    if('sos' in d){S.si=null;sosOpen(true);return}
+    if('sosx' in d){sosOpen(false);return}
+    if(d.sw){S.sw=d.sw;S.si=null;sosRender();return}
+    if('sosn' in d){const w=S.sw||'todos',l=EM.map((g,i)=>i).filter(i=>w==='todos'||EM[i].w===w||EM[i].w==='cualquiera').filter(i=>i!==S.si);S.si=l[Math.floor(Math.random()*l.length)];sosRender();return}
+    if(d.sosi){S.si=+d.sosi;sosRender();$('#sos').scrollTop=0;return}
+    if('sosm' in d){sosOpen(false);S.tab='marcador';render();scrollTo({top:0});return}
+    if(d.camp){S.camp=d.camp;render();return}
+    if(d.tab){S.tab=d.tab;render();scrollTo({top:0});return}
+    if(d.cat){S.cat=d.cat;render();return}
+    if(d.scope){S.scope=d.scope;render();return}
+    if(d.scat){S.scat=d.scat;render();return}
+    if('auto' in d){
+      if(S.plan[S.camp].length&&!armedAuto){armedAuto=true;b.textContent='¿Reemplazar el plan? Tocá otra vez';setTimeout(()=>{armedAuto=false;const r=$('#autob');if(r)r.textContent='Rehacer plan automático'},3000);return}
+      armedAuto=false;S.plan[S.camp]=autoPlan(S.camp);S.kit[S.camp]={};render();toast(autoPlan.miss?`Plan armado. Faltaron ${autoPlan.miss} juegos por presupuesto`:'Plan armado');return}
+    if(d.add){const w=b.parentElement,dd=+w.querySelector('[data-day]').value,ss=w.querySelector('[data-newslot]').value;S.plan[S.camp].push({id:d.add,d:dd,s:ss,r:''});open.add(d.add);render();toast(`Agregado: Día ${dd}, ${SL[ss]}`);return}
+    if(d.rm){S.plan[S.camp]=S.plan[S.camp].filter(x=>x.id!==d.rm);delete S.kit[S.camp][d.rm];render();toast('Quitado del plan');return}
+    if(d.copy){copy(d.copy==='plan'?planText():d.copy==='kits'?kitText():shopText());return}
+    if('copyguide' in d){const g=b.closest('.guide').cloneNode(true);g.querySelector('.row').remove();copy('*Escape room bíblico: guía para líderes*\n\n'+g.innerText.trim());return}
+    if(d.pts){setScore(d.pts,+d.v);return}
+    if('undo' in d){const t=S.sc[S.camp],x=t.h.pop();if(x)t['s'+x[0]]-=x[1];render();return}
+    if('reset' in d){if(!armed){armed=true;b.textContent='¿Seguro? Tocá otra vez';setTimeout(()=>{armed=false;const r=$('#rst');if(r)r.textContent='Reiniciar marcador'},3000);return}
+      armed=false;const t=S.sc[S.camp];t.sa=0;t.sb=0;t.h=[];render();toast('Marcador reiniciado')}
+  });
+  document.addEventListener('change',e=>{
+    const ds=e.target.dataset;
+    if(ds.move){const x=findP(ds.move);if(x){x.d=+e.target.value;render();toast('Movido al Día '+x.d)}}
+    if(ds.slot){const x=findP(ds.slot);if(x){x.s=e.target.value;render();toast('Movido a '+SL[x.s])}}
+    if(ds.have){if(e.target.checked)S.have[ds.have]=1;else delete S.have[ds.have];render()}
+    if(ds.kit){if(e.target.checked)S.kit[S.camp][ds.kit]=1;else delete S.kit[S.camp][ds.kit];render()}
+  });
+  document.addEventListener('toggle',e=>{const el=e.target;if(el.matches&&el.matches('details.g'))el.open?open.add(el.dataset.id):open.delete(el.dataset.id)},true);
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sos').hidden)sosOpen(false)});
+  $('#q').addEventListener('input',e=>{S.q=e.target.value;list();save()});
+  $('#free').addEventListener('change',e=>{S.free=e.target.checked;list();save()});
+  $('#org').addEventListener('change',e=>{S.org=e.target.value;vJuegos();save()});
+  $('#sort').addEventListener('change',e=>{S.sort=e.target.value;vJuegos();save()});
+  document.addEventListener('input',e=>{const ds=e.target.dataset;
+    if(ds.tn){S.sc[S.camp][ds.tn]=e.target.value||'Equipo';save()}
+    if(ds.resp){const x=findP(ds.resp);if(x){x.r=e.target.value;save()}}
+    if(e.target.id==='bud'){const n=parseInt(e.target.value.replace(/\D/g,''),10)||0;S.budget[S.camp]=n;$('#bsum').innerHTML=budgetBox(S.camp);bar();save()}
+  });
+  document.addEventListener('focusout',e=>{if(e.target.id==='bud'){const n=S.budget[S.camp];e.target.value=n?String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.'):''}});
+  addEventListener('claude:export',e=>e.detail.setRows('#list',G.map(g=>({Juego:g.n,'Categoría':CAT[g.c],Minutos:g.t,'Energía':EN[g.en],Resumen:g.r,'Cómo se juega':g.p.join(' '),Puntaje:g.pt,Seguridad:g.s,Materiales:g.m.map(([k,q])=>q+' × '+M[k][0]).join('; '),'Costo':cost(g)?fmt(cost(g)):'Sin costo'}))));
+}
+
+function start(d){
+  let ls=null;try{ls=JSON.parse(localStorage.getItem('campjuegos1'))}catch(e){}
+  const src=d&&d.plan?d:(ls&&ls.plan?ls:{});
+  S=Object.assign(def(),src);
+  const D=def();
+  S.plan=Object.assign(D.plan,S.plan);S.sc=Object.assign(D.sc,S.sc);S.budget=Object.assign(D.budget,S.budget);S.kit=Object.assign(D.kit,S.kit);S.have=S.have||{};
+  ['adol','jov'].forEach(c=>{S.plan[c]=S.plan[c].filter(x=>byId[x.id]).map(x=>({id:x.id,d:Math.min(Math.max(1,x.d|0),CAMP[c].d),s:SL[x.s]?x.s:DSLOT[byId[x.id].c],r:x.r||''}))});
+  $('#q').value=S.q;$('#free').checked=S.free;if(S.us)S.org='us';delete S.us;S.org=S.org||'all';$('#org').value=S.org;S.sort=S.sort||'def';$('#sort').value=S.sort;
+  bind();render();initRatings();
+}
+window.claude?.hot?.snapshot(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
